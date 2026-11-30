@@ -17,6 +17,18 @@ from core.services import ConsuladoService
 from core.views.mixins import PermissaoPorAcaoMixin
 
 
+def _decisao(valor) -> bool:
+    """``aprovar`` precisa vir explícito: sem ele, o pedido não pode virar recusa por engano."""
+    if isinstance(valor, bool):
+        return valor
+    texto = str(valor if valor is not None else "").strip().lower()
+    if texto in ("1", "true", "sim"):
+        return True
+    if texto in ("0", "false", "nao", "não"):
+        return False
+    raise RegraNegocioError("Informe a decisão: \"aprovar\": true ou false.", campo="aprovar")
+
+
 class ConsuladoViewSet(PermissaoPorAcaoMixin, viewsets.ModelViewSet):
     """
     CRUD de consulados.
@@ -45,8 +57,7 @@ class ConsuladoViewSet(PermissaoPorAcaoMixin, viewsets.ModelViewSet):
         "partial_update": [IsDonoOuAdmin],
         "destroy": [IsDonoOuAdmin],
         "membros": [IsDonoOuAdmin],
-        "solicitacoes_entrada": [IsDonoOuAdmin],
-        "responder_entrada": [IsDonoOuAdmin],
+        # Pedidos de entrada: embaixador, membro com cargo ou admin (checado pelo ConsuladoService).
         "aprovar": [IsAdministrador],
         "rejeitar": [IsAdministrador],
     }
@@ -100,14 +111,18 @@ class ConsuladoViewSet(PermissaoPorAcaoMixin, viewsets.ModelViewSet):
 
     @action(detail=True, methods=["get"], url_path="solicitacoes-entrada", serializer_class=SolicitacaoMembroSerializer)
     def solicitacoes_entrada(self, request: Request, pk: str | None = None) -> Response:
-        """Pedidos de entrada aguardando resposta (apenas embaixador ou admin)."""
-        pedidos = SolicitacaoMembroRepository().pendentes_do_consulado(self.get_object())
+        """Pedidos de entrada aguardando resposta (embaixador, membro com cargo ou admin)."""
+        consulado = self.get_object()
+        self.service.exigir_quem_responde_pedidos(request.user, consulado)
+        pedidos = SolicitacaoMembroRepository().pendentes_do_consulado(consulado)
         return Response(SolicitacaoMembroSerializer(pedidos, many=True).data)
 
     @action(detail=True, methods=["post"], url_path="responder-entrada", serializer_class=SolicitacaoMembroSerializer)
     def responder_entrada(self, request: Request, pk: str | None = None) -> Response:
-        """Body: ``{"solicitacao": <id>, "aprovar": true|false}``."""
+        """Body: ``{"solicitacao": <id>, "aprovar": true|false}`` (``aprovar`` é obrigatório)."""
         consulado = self.get_object()
+        self.service.exigir_quem_responde_pedidos(request.user, consulado)
+        aprovar = _decisao(request.data.get("aprovar"))
         pedido_id = str(request.data.get("solicitacao", ""))
         pedido = (
             SolicitacaoMembroRepository().pendentes_do_consulado(consulado).filter(pk=pedido_id).first()
@@ -115,6 +130,5 @@ class ConsuladoViewSet(PermissaoPorAcaoMixin, viewsets.ModelViewSet):
         )
         if pedido is None:
             raise RegraNegocioError("Pedido de entrada não encontrado.", campo="solicitacao")
-        aprovar = str(request.data.get("aprovar", "")).lower() in ("1", "true", "sim")
         pedido = self.service.responder_solicitacao(request.user, pedido, aprovar=aprovar)
         return Response(SolicitacaoMembroSerializer(pedido).data)

@@ -14,13 +14,14 @@ from django.db.models import Count, Q
 from django.db.models.functions import Lower
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 
 from core.exceptions import RegraNegocioError
-from core.models import Aliado, Partida, StatusAprovacao, TipoUsuario, Usuario
+from core.models import Aliado, Consulado, Partida, StatusAprovacao, TipoUsuario, Usuario
 from core.repositories import AliadoRepository
-from core.services import AliadoService, PartidaService, UsuarioService
+from core.services import AliadoService, ConsuladoService, PartidaService, UsuarioService
 from web.forms import PAPEIS_ROTULOS, PapelForm, PartidaForm, RejeicaoForm
 from web.views import _executar, _exigir_admin, _voltar, contadores_admin
 
@@ -123,13 +124,33 @@ def papel_usuario(request: HttpRequest, pk: int) -> HttpResponse:
     form = PapelForm(request.POST)
     if form.is_valid():
         tipo = form.cleaned_data["tipo_usuario"]
-        _executar(
-            request, lambda: UsuarioService().definir_papel(request.user, usuario, tipo),
-            f"{usuario.nome} agora é {dict(PAPEIS_ROTULOS)[tipo]}.",
-        )
+        sucesso = f"{usuario.nome} agora é {dict(PAPEIS_ROTULOS)[tipo]}."
+        if tipo == TipoUsuario.RESPONSAVEL_CONSULADO and not Consulado.objects.filter(responsavel=usuario).exists():
+            # O papel sozinho não dá acesso a nenhum consulado.
+            sucesso += (
+                " Atenção: ele ainda não é embaixador de nenhum consulado. Para vinculá-lo, abra o consulado"
+                " no Painel e use \"Trocar embaixador\"."
+            )
+        _executar(request, lambda: UsuarioService().definir_papel(request.user, usuario, tipo), sucesso)
     else:
         messages.error(request, "Escolha um papel válido.")
     return _voltar(request, "web:admin-usuarios")
+
+
+@login_required
+@require_POST
+def trocar_embaixador(request: HttpRequest, pk: int) -> HttpResponse:
+    """O administrador passa o consulado para outra conta, informada pelo e-mail."""
+    _exigir_admin(request.user)
+    consulado = get_object_or_404(Consulado, pk=pk)
+    email = request.POST.get("email", "")
+    try:
+        novo = ConsuladoService().trocar_embaixador(request.user, consulado, email=email)
+    except RegraNegocioError as erro:
+        messages.error(request, erro.mensagem)
+    else:
+        messages.success(request, f"{novo.nome} agora é o embaixador do {consulado.nome}.")
+    return redirect(f"{reverse('web:painel')}?consulado={consulado.pk}")
 
 
 @login_required

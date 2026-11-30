@@ -59,10 +59,11 @@ class PermissaoFotosTests(TestCase):
         self.assertEqual(self._enviar(self.membro_sem_cargo).status_code, 403)
         self.assertFalse(FotoConsulado.objects.exists())
 
-    def test_torcedor_de_fora_e_admin_nao_acessam(self):
-        for usuario in (criar_usuario(), criar_usuario(TipoUsuario.ADMIN)):
-            self.client.force_login(usuario)
-            self.assertEqual(self.client.get(self.url).status_code, 403)
+    def test_torcedor_de_fora_nao_acessa_e_admin_acessa(self):
+        self.client.force_login(criar_usuario())
+        self.assertEqual(self.client.get(self.url).status_code, 403)
+        self.client.force_login(criar_usuario(TipoUsuario.ADMIN))
+        self.assertEqual(self.client.get(self.url).status_code, 200)
 
     def test_cargo_em_outro_consulado_nao_vale(self):
         outro = criar_consulado()
@@ -130,9 +131,9 @@ class PainelDoMembroComCargoTests(TestCase):
         self.assertContains(painel, "Consulado Coral Recife")
         self.assertContains(painel, reverse("web:fotos-consulado", args=[self.consulado.pk]))
         self.assertContains(painel, reverse("web:novo-evento", args=[self.consulado.pk]))
-        # As demais configurações continuam só com o embaixador.
+        # As demais configurações continuam só com o embaixador; os pedidos de entrada, não.
         self.assertNotContains(painel, reverse("web:editar-consulado", args=[self.consulado.pk]))
-        self.assertNotContains(painel, reverse("web:membros", args=[self.consulado.pk]))
+        self.assertContains(painel, "Membros e pedidos")
 
     def test_torcedor_sem_cargo_nao_ve_painel(self):
         torcedor = criar_usuario()

@@ -35,6 +35,7 @@
         <small class="apoio">Desde {{ u.criado_em|date:"d/m/Y" }}{% if u.last_login %} · último acesso em {{ u.last_login|date:"d/m/Y" }}{% else %} · nunca entrou{% endif %}{% if u.total_consulados %} · {{ u.total_consulados }} consulado{{ u.total_consulados|pluralize }}{% endif %}{% if u.total_negocios %} · {{ u.total_negocios }} negócio{{ u.total_negocios|pluralize }}{% endif %}</small>
       </div>
       {% if not u.is_active %}<span class="pill pill--preto"><span class="icon">block</span>Bloqueado</span>{% endif %}
+      {% if u.tipo_usuario == "RESPONSAVEL_CONSULADO" and not u.total_consulados %}<span class="pill" title="Tem o papel de embaixador, mas não administra nenhum consulado. Vincule pelo Painel → Trocar embaixador."><span class="icon">warning</span>Sem consulado</span>{% endif %}
       {% if u.pk == user.pk or u.is_superuser and not user.is_superuser %}
         <span class="pill">{{ u|papel }}</span>
       {% else %}

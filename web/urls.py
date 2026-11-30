@@ -108,6 +108,7 @@ urlpatterns = [
     path("caronas/<int:pk>/reservar/", views.reservar_carona, name="reservar-carona"),
     path("caronas/<int:pk>/cancelar/", views.cancelar_reserva_carona, name="cancelar-reserva-carona"),
     # Ícone do consulado (pino do mapa)
+    path("painel/consulados/<int:pk>/embaixador/", views_admin.trocar_embaixador, name="trocar-embaixador"),
     path("painel/consulados/<int:pk>/icone/", views.icone_consulado, name="icone-consulado"),
     path("painel/consulados/<int:pk>/icone/remover/", views.remover_icone_consulado, name="remover-icone-consulado"),
     # Lojista: meus negócios na Vitrine da Torcida

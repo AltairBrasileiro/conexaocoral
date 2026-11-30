@@ -53,9 +53,9 @@ class EventosDoMembroComCargoTests(TestCase):
         painel = self.client.get(reverse("web:painel"))
         self.assertContains(painel, self.url_novo)
         self.assertContains(painel, reverse("web:editar-evento", args=[evento.pk]))
-        # As configurações do consulado continuam só com o embaixador.
+        # As configurações do consulado continuam só com o embaixador; os pedidos de entrada, não.
         self.assertNotContains(painel, reverse("web:editar-consulado", args=[self.consulado.pk]))
-        self.assertNotContains(painel, reverse("web:membros", args=[self.consulado.pk]))
+        self.assertContains(painel, "Membros e pedidos")
         pagina = self.client.get(reverse("web:consulado", args=[self.consulado.pk]))
         self.assertContains(pagina, reverse("web:editar-evento", args=[evento.pk]))
 

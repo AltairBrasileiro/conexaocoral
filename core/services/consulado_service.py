@@ -9,12 +9,15 @@ Regras de negócio de consulados e de seus membros.
 * O embaixador gerencia os membros do próprio consulado: cadastra, remove e
   define cargos, que aparecem na página pública.
 * Para entrar num consulado, o torcedor envia uma solicitação, que o
-  embaixador aprova ou recusa.
+  embaixador ou um membro com cargo aprova ou recusa (o admin também pode).
   O membro pode sair quando quiser.
+* O administrador pode trocar o embaixador de um consulado: o novo passa a
+  ser membro e embaixador; o anterior continua membro e, se não administrar
+  mais nenhum consulado, volta a ser torcedor.
 * O grupo do WhatsApp é obrigatório no cadastro do consulado, e o link só é
   mostrado aos membros (e ao embaixador e ao admin).
-* As fotos do consulado só podem ser editadas pelo embaixador ou por um membro
-  com cargo atribuído pelo embaixador.
+* As fotos do consulado são editadas pelo embaixador, por um membro com cargo
+  atribuído pelo embaixador ou pelo administrador.
 """
 from __future__ import annotations
 
@@ -161,6 +164,36 @@ class ConsuladoService:
             raise RegraNegocioError("O embaixador não pode ser removido do próprio consulado.")
         self.membro_repositorio.remover(membro)
 
+    @transaction.atomic
+    def trocar_embaixador(self, admin: Usuario, consulado: Consulado, *, email: str) -> Usuario:
+        """O administrador passa o consulado para outra conta (pelo e-mail)."""
+        if not admin.is_admin:
+            raise PermissaoNegadaError("Apenas administradores trocam o embaixador de um consulado.")
+        email = (email or "").strip().lower()
+        novo = self.usuario_repositorio.get_queryset().filter(email__iexact=email).first()
+        if novo is None:
+            raise RegraNegocioError("Nenhuma conta encontrada com este e-mail.", campo="email")
+        if not novo.is_active:
+            raise RegraNegocioError("Esta conta está com o acesso bloqueado.", campo="email")
+        if consulado.responsavel_id == novo.id:
+            raise RegraNegocioError(f"{novo.nome} já é o embaixador deste consulado.", campo="email")
+        anterior = consulado.responsavel
+        self.repositorio.atualizar(consulado, responsavel=novo)
+        self.membro_repositorio.obter_ou_criar(novo, consulado)
+        pedido = self.solicitacao_repositorio.pendente(novo, consulado)
+        if pedido:
+            self._responder(pedido, admin, StatusAprovacao.APROVADO)
+        if novo.tipo_usuario == TipoUsuario.TORCEDOR:
+            self.usuario_repositorio.atualizar(novo, tipo_usuario=TipoUsuario.RESPONSAVEL_CONSULADO)
+        # Quem deixou de administrar qualquer consulado volta a ser torcedor (continua membro).
+        if (
+            anterior is not None
+            and anterior.tipo_usuario == TipoUsuario.RESPONSAVEL_CONSULADO
+            and not self.repositorio.existe(responsavel=anterior)
+        ):
+            self.usuario_repositorio.atualizar(anterior, tipo_usuario=TipoUsuario.TORCEDOR)
+        return novo
+
     def sair_do_consulado(self, usuario: Usuario, consulado: Consulado) -> None:
         if consulado.responsavel_id == usuario.id:
             raise RegraNegocioError("O embaixador não pode deixar o próprio consulado.")
@@ -189,9 +222,23 @@ class ConsuladoService:
             solicitacao, status_aprovacao=status, respondido_em=timezone.now(), respondido_por=gestor,
         )
 
+    def pode_responder_pedidos(self, usuario: Usuario, consulado: Consulado) -> bool:
+        """Embaixador, membro com cargo no consulado ou administrador."""
+        return (
+            usuario.is_admin
+            or consulado.responsavel_id == usuario.id
+            or self.membro_repositorio.tem_cargo(usuario, consulado.id)
+        )
+
+    def exigir_quem_responde_pedidos(self, usuario: Usuario, consulado: Consulado) -> None:
+        if not self.pode_responder_pedidos(usuario, consulado):
+            raise PermissaoNegadaError(
+                "Apenas o embaixador e os membros com cargo no consulado respondem aos pedidos de entrada."
+            )
+
     @transaction.atomic
     def responder_solicitacao(self, gestor: Usuario, solicitacao: SolicitacaoMembro, *, aprovar: bool) -> SolicitacaoMembro:
-        self.exigir_gestor(gestor, solicitacao.consulado)
+        self.exigir_quem_responde_pedidos(gestor, solicitacao.consulado)
         self.exigir_aprovado(solicitacao.consulado)
         if solicitacao.status_aprovacao != StatusAprovacao.PENDENTE:
             raise RegraNegocioError("Este pedido já foi respondido.")
@@ -213,15 +260,19 @@ class ConsuladoService:
     MAXIMO_FOTOS = 10
 
     def pode_editar_fotos(self, usuario: Usuario, consulado: Consulado) -> bool:
-        """Embaixador do consulado ou membro com cargo atribuído pelo embaixador."""
-        return consulado.responsavel_id == usuario.id or self.membro_repositorio.tem_cargo(usuario, consulado.id)
+        """Embaixador do consulado, membro com cargo atribuído pelo embaixador ou administrador."""
+        return (
+            usuario.is_admin
+            or consulado.responsavel_id == usuario.id
+            or self.membro_repositorio.tem_cargo(usuario, consulado.id)
+        )
 
     def exigir_editor_de_fotos(self, usuario: Usuario, consulado: Consulado) -> None:
         if not self.pode_editar_fotos(usuario, consulado):
             raise PermissaoNegadaError(
                 "Apenas o embaixador e os membros com cargo no consulado podem editar as fotos."
             )
-        self.exigir_aprovado(consulado)
+        self.exigir_edicao_permitida(usuario, consulado)
 
     @transaction.atomic
     def adicionar_foto(self, usuario: Usuario, consulado: Consulado, *, imagem: File, legenda: str = "") -> FotoConsulado:
@@ -253,7 +304,7 @@ class ConsuladoService:
     # ------------------------------------------------------- ícone do mapa
     def pode_editar_icone(self, usuario: Usuario, consulado: Consulado) -> bool:
         """Embaixador, membro com cargo no consulado ou administrador."""
-        return usuario.is_admin or self.pode_editar_fotos(usuario, consulado)
+        return self.pode_editar_fotos(usuario, consulado)
 
     def exigir_editor_de_icone(self, usuario: Usuario, consulado: Consulado) -> None:
         if not self.pode_editar_icone(usuario, consulado):

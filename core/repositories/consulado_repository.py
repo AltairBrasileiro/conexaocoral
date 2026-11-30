@@ -90,6 +90,17 @@ class SolicitacaoMembroRepository(BaseRepository[SolicitacaoMembro]):
     def do_usuario(self, usuario: Usuario) -> QuerySet[SolicitacaoMembro]:
         return self.get_queryset().filter(usuario=usuario)
 
+    def pendentes_que_responde(self, usuario: Usuario) -> QuerySet[SolicitacaoMembro]:
+        """Pedidos aguardando resposta nos consulados (aprovados) que o usuário administra ou em que tem cargo."""
+        tem_cargo = Exists(
+            MembroConsulado.objects.filter(consulado=OuterRef("consulado"), usuario=usuario).exclude(cargo="")
+        )
+        return (
+            self.get_queryset()
+            .filter(status_aprovacao=StatusAprovacao.PENDENTE, consulado__status_aprovacao=StatusAprovacao.APROVADO)
+            .filter(Q(consulado__responsavel=usuario) | tem_cargo)
+        )
+
 
 class FotoConsuladoRepository(BaseRepository[FotoConsulado]):
     model = FotoConsulado

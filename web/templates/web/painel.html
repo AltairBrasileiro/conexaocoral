@@ -26,6 +26,7 @@
         <a class="expansivel__item" href="?consulado={{ c.pk }}"{% if c.pk == consulado.pk %} aria-current="true"{% endif %}>
           <span class="icon">{% if c.pk == consulado.pk %}check_circle{% else %}location_on{% endif %}</span>
           <span class="expansivel__texto"><strong>{{ c.nome }}</strong></span>
+          {% if c.pedidos_pendentes %}<span class="pill pill--vermelho" title="Pedidos para entrar">{{ c.pedidos_pendentes }}</span>{% endif %}
           <span class="icon">chevron_right</span>
         </a>
       </li>
@@ -53,6 +54,8 @@
     {% if pedidos_entrada %}<a class="pill pill--vermelho pill--link" href="{% url 'web:membros' consulado.pk %}"><span class="icon">person_add</span>{{ pedidos_entrada }} pedido{{ pedidos_entrada|pluralize }} para entrar</a>{% endif %}
     {% else %}
     <span class="pill pill--preto"><span class="icon">badge</span>{{ meu_cargo }}</span>
+    <a class="pill pill--link" href="{% url 'web:membros' consulado.pk %}"><span class="icon">group</span>Membros e pedidos</a>
+    {% if pedidos_entrada %}<a class="pill pill--vermelho pill--link" href="{% url 'web:membros' consulado.pk %}"><span class="icon">person_add</span>{{ pedidos_entrada }} pedido{{ pedidos_entrada|pluralize }} para entrar</a>{% endif %}
     {% endif %}
   </div>
 
@@ -122,6 +125,23 @@
     <div><dt><span class="icon">chat</span>Grupo do WhatsApp</dt><dd>{{ consulado.link_whatsapp|default:"Não informado" }}</dd></div>
     <div><dt><span class="icon">info</span>Descrição / funcionamento</dt><dd>{{ consulado.descricao|default:"Não informada"|linebreaksbr }}</dd></div>
   </dl>
+
+  {% if user.is_admin %}
+  <h2 class="secao">Embaixador do consulado</h2>
+  <form method="post" action="{% url 'web:trocar-embaixador' consulado.pk %}" class="card card--padding formulario troca-embaixador"
+        data-confirmar="Trocar o embaixador do {{ consulado.nome }}? A nova pessoa passa a administrar o consulado.">
+    {% csrf_token %}
+    <p class="info"><span class="icon">badge</span><span>Atual: <strong>{{ consulado.responsavel.nome }}</strong> · {{ consulado.responsavel.email }}</span></p>
+    <div class="campo">
+      <label for="novo-embaixador">E-mail do novo embaixador</label>
+      <input type="email" id="novo-embaixador" name="email" required placeholder="nome@email.com" autocomplete="off">
+      <small class="campo__ajuda">A conta precisa existir. Ela vira membro e embaixador; o embaixador atual continua como membro.</small>
+    </div>
+    <div class="formulario__acoes">
+      <button type="submit" class="botao botao--compacto"><span class="icon">swap_horiz</span>Trocar embaixador</button>
+    </div>
+  </form>
+  {% endif %}
 
   {% endif %}{# pode_gerir #}
 
@@ -203,7 +223,7 @@
   {% endfor %}
   <p class="apoio pequeno nota-painel">Qualquer membro do consulado oferece carona, e as caronas aparecem só para os membros dele, até o prazo da oferta. Quem oferece faz o check-in dos passageiros e exporta a lista em PDF.</p>
   {% if not pode_gerir %}
-  <p class="apoio pequeno nota-painel">Com o seu cargo no consulado, você edita o ícone do mapa e as fotos, cria, edita e exclui eventos e acompanha a lista de confirmados (com exportação em PDF). As demais configurações são do embaixador.</p>
+  <p class="apoio pequeno nota-painel">Com o seu cargo no consulado, você aceita ou recusa os pedidos de entrada, edita o ícone do mapa e as fotos, cria, edita e exclui eventos e acompanha a lista de confirmados (com exportação em PDF). As demais configurações são do embaixador.</p>
   {% endif %}
 
   {% endif %}{# sem_aprovacao #}

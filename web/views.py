@@ -18,7 +18,7 @@ from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
-from django.db.models import Prefetch, Q
+from django.db.models import Count, Prefetch, Q
 from django.db.models.functions import Lower
 from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -411,7 +411,20 @@ def painel(request: HttpRequest) -> HttpResponse:
     if not meus:
         return render(request, "web/painel.html", contexto)
 
-    escolhido = next((c for c in meus if str(c.id) == request.GET.get("consulado")), meus[0])
+    # Pedidos aguardando resposta nos consulados em que o usuário pode aceitar membros.
+    pendentes_por_consulado = dict(
+        SolicitacaoMembroRepository().pendentes_que_responde(request.user)
+        .values_list("consulado_id").annotate(total=Count("id"))
+    )
+    for c in meus:
+        c.pedidos_pendentes = pendentes_por_consulado.get(c.id, 0)
+    # Sem escolha na URL: abre primeiro o consulado com pedidos, depois um que a pessoa administra.
+    escolhido = (
+        next((c for c in meus if str(c.id) == request.GET.get("consulado")), None)
+        or next((c for c in meus if c.pedidos_pendentes), None)
+        or next((c for c in meus if c.responsavel_id == request.user.id), None)
+        or meus[0]
+    )
     if not (escolhido.aprovado or request.user.is_admin):
         # Solicitação ainda não aprovada: quem pediu só acompanha, sem editar nem vincular membros.
         contexto.update(consulado=escolhido, sem_aprovacao=True)
@@ -428,6 +441,8 @@ def painel(request: HttpRequest) -> HttpResponse:
         meu_cargo=cargos.get(escolhido.id, ""),
         pode_editar_fotos=ConsuladoService().pode_editar_fotos(request.user, escolhido),
         pode_editar_icone=ConsuladoService().pode_editar_icone(request.user, escolhido),
+        pode_responder_pedidos=ConsuladoService().pode_responder_pedidos(request.user, escolhido),
+        pedidos_entrada=SolicitacaoMembroRepository().pendentes_do_consulado(escolhido).count(),
         fotos=list(FotoConsuladoRepository().do_consulado(escolhido)),
     )
     # Eventos: o embaixador e os membros com cargo criam, editam e excluem.
@@ -446,7 +461,6 @@ def painel(request: HttpRequest) -> HttpResponse:
 
     futuros = [e for e in eventos if e.data_hora_fim >= agora]
     contexto.update(
-        pedidos_entrada=SolicitacaoMembroRepository().pendentes_do_consulado(escolhido).count(),
         eventos_futuros=len(futuros),
         presencas_previstas=sum(e.total_confirmados for e in futuros),
     )
@@ -524,8 +538,18 @@ def excluir_evento(request: HttpRequest, pk: int) -> HttpResponse:
 # ------------------------------------------------------------------ membros
 @login_required
 def membros(request: HttpRequest, pk: int) -> HttpResponse:
-    """Gestão dos membros do consulado pelo embaixador: cadastro, cargos e remoção."""
-    consulado = _consulado_administrado(request.user, pk)
+    """
+    Membros do consulado. Pedidos de entrada: embaixador, membros com cargo e
+    admin. Cadastro, cargos e remoção: só o embaixador e o admin.
+    """
+    consulado = get_object_or_404(Consulado, pk=pk)
+    if not ConsuladoService().pode_responder_pedidos(request.user, consulado):
+        raise PermissionDenied("Apenas o embaixador e os membros com cargo no consulado veem os membros e os pedidos.")
+    if not (request.user.is_admin or consulado.aprovado):
+        raise PermissionDenied(CONSULADO_SEM_APROVACAO)
+    pode_gerir = request.user.is_admin or consulado.responsavel_id == request.user.id
+    if request.method == "POST" and not pode_gerir:
+        raise PermissionDenied("Apenas o embaixador cadastra membros.")
     form = NovoMembroForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         try:
@@ -549,6 +573,7 @@ def membros(request: HttpRequest, pk: int) -> HttpResponse:
         "consulado": consulado,
         "membros": lista,
         "pedidos": list(SolicitacaoMembroRepository().pendentes_do_consulado(consulado)),
+        "pode_gerir": pode_gerir,
         "form": form,
         "cargos": CARGOS,
         "outro_cargo": OUTRO_CARGO,
@@ -718,10 +743,22 @@ def sair_do_consulado(request: HttpRequest, pk: int) -> HttpResponse:
 @login_required
 @require_POST
 def responder_pedido_entrada(request: HttpRequest, pk: int) -> HttpResponse:
-    """O embaixador aprova (``decisao=aprovar``) ou recusa o pedido de entrada."""
+    """
+    O embaixador ou um membro com cargo aprova (``decisao=aprovar``) ou recusa
+    (``decisao=recusar``) o pedido de entrada. Sem uma decisão válida, nada muda:
+    o pedido nunca vira recusa por engano (ex.: script antigo em cache).
+    """
     pedido = get_object_or_404(SolicitacaoMembroRepository().get_queryset(), pk=pk)
-    _consulado_administrado(request.user, pedido.consulado_id)
-    aprovar = request.POST.get("decisao") == "aprovar"
+    if not ConsuladoService().pode_responder_pedidos(request.user, pedido.consulado):
+        raise PermissionDenied("Apenas o embaixador e os membros com cargo no consulado respondem aos pedidos de entrada.")
+    decisao = request.POST.get("decisao")
+    if decisao not in ("aprovar", "recusar"):
+        messages.error(
+            request,
+            "Não foi possível identificar a sua decisão. Atualize a página e toque de novo em Aprovar ou Recusar.",
+        )
+        return redirect("web:membros", pk=pedido.consulado_id)
+    aprovar = decisao == "aprovar"
     nome = pedido.usuario.nome
     _executar(
         request,

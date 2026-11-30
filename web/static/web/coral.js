@@ -104,6 +104,21 @@
     });
   });
 
+  // ---------------------------------------------- Coração do "Apoie" (balão)
+  // Uma vez por sessão, o coração mostra por alguns segundos um convite gentil.
+  var coracao = document.querySelector("[data-coracao-apoio]");
+  if (coracao) {
+    var jaViu = false;
+    try { jaViu = sessionStorage.getItem("coral-apoio-visto") === "1"; } catch (e) { /* armazenamento bloqueado */ }
+    if (!jaViu) {
+      setTimeout(function () {
+        coracao.classList.add("coracao-apoio--balao");
+        try { sessionStorage.setItem("coral-apoio-visto", "1"); } catch (e) { /* segue sem lembrar */ }
+        setTimeout(function () { coracao.classList.remove("coracao-apoio--balao"); }, 5000);
+      }, 2500);
+    }
+  }
+
   // ------------------------------------------------ Pré-visualização de imagem
   document.querySelectorAll("input[data-previa-imagem]").forEach(function (campo) {
     var previa = document.querySelector('[data-previa-de="' + campo.id + '"]');

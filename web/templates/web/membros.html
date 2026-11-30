@@ -7,7 +7,11 @@
   <a class="voltar" href="{% url 'web:painel' %}?consulado={{ consulado.pk }}"><span class="icon">arrow_back</span>Painel</a>
   <h1 class="titulo-pagina">Membros</h1>
   <p class="apoio">{{ consulado.nome }} · {{ membros|length|membros }}. Os cargos aparecem na <a href="{% url 'web:consulado' consulado.pk %}">página pública do consulado</a>.</p>
-  <p class="aviso-cargo"><span class="icon">photo_library</span><span>Membros <strong>com cargo</strong> ganham acesso ao Painel para editar as fotos do consulado. Para tirar esse acesso, deixe o membro “Sem cargo”.</span></p>
+  {% if pode_gerir %}
+  <p class="aviso-cargo"><span class="icon">badge</span><span>Membros <strong>com cargo</strong> ganham acesso ao Painel: aceitam novos membros, editam as fotos, o ícone e os eventos do consulado. Para tirar esse acesso, deixe o membro “Sem cargo”.</span></p>
+  {% else %}
+  <p class="aviso-cargo"><span class="icon">badge</span><span>Com o seu cargo, você aceita ou recusa os pedidos para entrar. Cadastrar, remover membros e definir cargos fica com o embaixador.</span></p>
+  {% endif %}
 
   {% if nova_conta %}
   <div class="card card--padding nova-conta" role="alert">
@@ -41,6 +45,7 @@
   <div class="card linha"><span class="icon">inbox</span>Nenhum pedido aguardando. Quem pedir para entrar no consulado aparece aqui.</div>
   {% endif %}
 
+  {% if pode_gerir %}
   <h2 class="secao">Cadastrar membro</h2>
   <form method="post" class="card card--padding formulario" novalidate>
     {% csrf_token %}
@@ -65,6 +70,7 @@
       <button type="submit" class="botao botao--compacto"><span class="icon">person_add</span>Cadastrar membro</button>
     </div>
   </form>
+  {% endif %}
 
   <h2 class="secao">Membros do consulado <span class="pill">{{ membros|length }}</span></h2>
   <ul class="card membros">
@@ -82,7 +88,10 @@
       </div>
       {% if m.usuario_id == consulado.responsavel_id %}
         <span class="pill pill--preto"><span class="icon">badge</span>Embaixador</span>
+      {% elif not pode_gerir and m.cargo %}
+        <span class="pill">{{ m.cargo }}</span>
       {% endif %}
+      {% if pode_gerir %}
       <form method="post" action="{% url 'web:definir-cargo' m.pk %}" class="membro__cargo" data-salvar-ao-escolher>
         {% csrf_token %}
         <label class="sr-only" for="cargo-{{ m.pk }}">Cargo de {{ m.usuario.nome }}</label>
@@ -103,6 +112,7 @@
       {% else %}
       <span class="botao-icone botao-icone--vazio" aria-hidden="true"></span>
       {% endif %}
+      {% endif %}{# pode_gerir #}
     </li>
     {% endfor %}
   </ul>
