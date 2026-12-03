@@ -10,6 +10,8 @@ Aniversariante do dia.
   oficial para um sistema postar sozinho em grupos comuns).
 * Todo dia, o comando ``enviar_parabens`` (agendado no cron) manda o e-mail
   especial para cada aniversariante, uma única vez por ano.
+* "Aniversariantes do mês": prévia, só para os membros, de quem faz aniversário
+  no mês corrente (dia e nome, nunca a idade), para o consulado se programar.
 * Quem nasceu em 29/02 comemora em 28/02 nos anos que não são bissextos.
 """
 from __future__ import annotations
@@ -79,6 +81,45 @@ class AniversarioService:
         )
 
     @staticmethod
+    def dia_no_ano(nascimento: date, ano: int) -> int:
+        """Dia do aniversário no mês, levando o 29/02 para 28/02 nos anos comuns."""
+        if (nascimento.month, nascimento.day) == (2, 29) and not calendar.isleap(ano):
+            return 28
+        return nascimento.day
+
+    def aniversariantes_do_mes(self, usuario: Usuario, consulado: Consulado, dia: date | None = None) -> dict:
+        """Membros (que aceitam aparecer) com aniversário no mês corrente, por ordem do dia."""
+        if not self.pode_ver(usuario, consulado):
+            return {}
+        dia = dia or hoje()
+        membros = (
+            Usuario.objects.filter(data_nascimento__month=dia.month, is_active=True, mostrar_aniversario=True)
+            .filter(Q(filiacoes__consulado=consulado) | Q(pk=consulado.responsavel_id))
+            .distinct()
+        )
+        lista = sorted(membros, key=lambda u: (self.dia_no_ano(u.data_nascimento, dia.year), u.nome.lower()))
+        pessoas, sem_foto = [], 0
+        for u in lista:
+            dia_niver = self.dia_no_ano(u.data_nascimento, dia.year)
+            partes = u.nome.split()
+            pessoa = {
+                "nome": u.nome,
+                "primeiro_nome": partes[0] if partes else u.nome,
+                "dia": dia_niver,
+                "foto": u.foto_url,
+                "eu": u.id == usuario.id,
+                "hoje": dia_niver == dia.day,
+                "passou": dia_niver < dia.day,
+                "faltam": dia_niver - dia.day,
+            }
+            if not pessoa["foto"]:
+                pessoa["iniciais"] = iniciais(u.nome)
+                pessoa["cor"] = CORES_DAS_INICIAIS[sem_foto % 3]
+                sem_foto += 1
+            pessoas.append(pessoa)
+        return {"aniversariantes_mes": pessoas, "mes_referencia": dia}
+
+    @staticmethod
     def pode_ver(usuario: Usuario, consulado: Consulado) -> bool:
         return ConsuladoService().pode_ver_whatsapp(usuario, consulado)
 
@@ -113,7 +154,10 @@ class AniversarioService:
         dia = hoje()
         lista = list(self.aniversariantes_do_consulado(consulado, dia))
         pessoas = [
-            {"nome": u.nome, "iniciais": iniciais(u.nome), "cor": CORES_DAS_INICIAIS[i % 3], "eu": u.id == usuario.id}
+            {
+                "nome": u.nome, "iniciais": iniciais(u.nome), "cor": CORES_DAS_INICIAIS[i % 3],
+                "foto": u.foto_url, "eu": u.id == usuario.id,
+            }
             for i, u in enumerate(lista)
         ]
         contexto = {

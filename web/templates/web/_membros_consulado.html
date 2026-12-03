@@ -1,0 +1,22 @@
+{% comment %}
+  Membros do consulado com nome e foto do perfil. Só para quem participa
+  (e para o embaixador e o admin); todos os membros veem todos.
+{% endcomment %}
+<h2 class="secao">Membros do consulado <span class="pill">{{ total_integrantes }}</span></h2>
+<section class="card membros-consulado" aria-label="Membros do consulado">
+  <ul class="grade-membros">
+    {% for p in membros_visiveis %}{% include "web/_integrante.html" %}{% endfor %}
+  </ul>
+  {% if membros_ocultos %}
+  <details class="membros-consulado__mais">
+    <summary>
+      <span class="icon" aria-hidden="true">expand_more</span>
+      <span class="membros-consulado__todos">Ver todos ({{ total_integrantes }})</span>
+      <span class="membros-consulado__menos">Mostrar menos</span>
+    </summary>
+    <ul class="grade-membros">
+      {% for p in membros_ocultos %}{% include "web/_integrante.html" %}{% endfor %}
+    </ul>
+  </details>
+  {% endif %}
+</section>

@@ -66,8 +66,6 @@
     {% endif %}
   </div>
 
-  {% include "web/_aniversariantes.html" %}
-
   {% if consulado.aprovado and not eh_responsavel %}
   {% url 'web:consulado' consulado.pk as aqui %}
   <section class="card card--padding adesao" aria-label="Ser membro do consulado">
@@ -105,7 +103,11 @@
   </section>
   {% endif %}
 
-  {% if equipe_visivel %}
+  {% if ve_membros %}
+  {% include "web/_membros_consulado.html" %}
+  {% include "web/_aniversariantes.html" %}
+  {% include "web/_aniversariantes_mes.html" %}
+  {% elif equipe_visivel %}
   <h2 class="secao">Equipe do consulado <span class="pill">{{ total_equipe }}</span></h2>
   <div class="card equipe">
     <ul class="equipe__lista">
@@ -127,6 +129,13 @@
       </ul>
     </details>
     {% endif %}
+  </div>
+  {% endif %}
+  {% if not ve_membros and consulado.aprovado %}
+  <div class="card membros-bloqueio">
+    <span class="icon">lock</span>
+    <span><strong>{{ consulado.total_membros }} torcedor{{ consulado.total_membros|pluralize:"es" }} participa{{ consulado.total_membros|pluralize:"m" }} deste consulado.</strong>
+    A lista de membros com nome e foto é exclusiva para quem faz parte. Peça para entrar e conheça a sua gente!</span>
   </div>
   {% endif %}
 

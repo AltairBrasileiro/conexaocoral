@@ -77,7 +77,9 @@ class AniversarioNoConsuladoTests(TestCase):
     def test_quem_esconde_o_aniversario_nao_aparece(self, _):
         Usuario.objects.filter(pk=self.maju.pk).update(mostrar_aniversario=False)
         self.client.force_login(self.outro)
-        self.assertNotContains(self.client.get(self.url), "Maju Guerra")
+        # Continua na lista de membros, mas não no cartão de aniversariantes.
+        aniversariantes = self.client.get(self.url).context["aniversariantes"]
+        self.assertNotIn("Maju Guerra", [p["nome"] for p in aniversariantes])
 
     def test_aniversariante_ve_a_faixa_de_parabens(self, _):
         self.client.force_login(self.nathalia)

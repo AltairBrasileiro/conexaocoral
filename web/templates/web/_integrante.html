@@ -1,0 +1,8 @@
+<li class="integrante{% if p.eu %} integrante--eu{% endif %}">
+  <span class="integrante__foto">
+    {% if p.foto %}<img src="{{ p.foto }}" alt="Foto de {{ p.nome }}" loading="lazy">{% else %}<span class="iniciais iniciais--{{ p.cor }}" aria-hidden="true">{{ p.iniciais }}</span>{% endif %}
+    {% if p.papel %}<span class="integrante__selo" title="{{ p.papel }}"><span class="icon" aria-hidden="true">badge</span></span>{% endif %}
+  </span>
+  <strong title="{{ p.nome }}">{% if p.eu %}Você{% else %}{{ p.primeiro_nome }}{% endif %}</strong>
+  <small>{% if p.detalhe %}{{ p.detalhe }}{% else %}&nbsp;{% endif %}</small>
+</li>

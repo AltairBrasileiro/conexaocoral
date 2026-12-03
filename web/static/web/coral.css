@@ -1662,3 +1662,58 @@ body:not(.pagina-mapa) .conteudo::after { content: ""; display: block; height: 6
   .coracao-apoio, .coracao-apoio__balao { transition: none; }
 }
 @media print { .coracao-apoio { display: none; } }
+
+/* ------------------------------------------------ Membros do consulado (foto e nome) */
+/* Cores das iniciais sempre em sequência preto → branco → vermelho. */
+.membros-consulado { padding: 16px 12px 12px; }
+.grade-membros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 6px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 640px) { .grade-membros { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+.integrante { display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0; text-align: center; }
+.integrante__foto { position: relative; display: block; width: 56px; height: 56px; }
+.integrante__foto img { display: block; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--branco), 0 0 0 3.5px var(--cinza-borda); }
+.integrante__foto .iniciais { width: 56px; height: 56px; font-size: 17px; }
+.integrante__selo { position: absolute; right: -3px; bottom: -3px; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--branco); box-shadow: 0 0 0 1.5px var(--cinza-borda); }
+.integrante__selo .icon { font-size: 14px; color: var(--preto); font-variation-settings: "FILL" 1; }
+.integrante strong, .integrante small { display: block; width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.2; }
+.integrante strong { font-size: 13px; font-weight: 700; }
+.integrante small { min-height: 1.2em; color: var(--cinza-texto); font-size: 11.5px; }
+.integrante--eu strong { color: var(--vermelho); }
+.membros-consulado__mais { margin-top: 14px; }
+.membros-consulado__mais > summary {
+  display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 42px;
+  border: 1.5px solid var(--preto); border-radius: 12px; font-weight: 800; cursor: pointer; list-style: none;
+}
+.membros-consulado__mais > summary::-webkit-details-marker { display: none; }
+.membros-consulado__mais > summary .icon { transition: transform .2s; }
+.membros-consulado__mais[open] > summary .icon { transform: rotate(180deg); }
+.membros-consulado__menos, .membros-consulado__mais[open] .membros-consulado__todos { display: none; }
+.membros-consulado__mais[open] .membros-consulado__menos { display: inline; }
+.membros-consulado__mais[open] > .grade-membros { margin-top: 14px; }
+.membros-bloqueio { display: flex; align-items: flex-start; gap: 10px; margin-top: 12px; padding: 14px; border: 1.5px dashed var(--cinza-borda); background: var(--branco); color: var(--cinza-texto); font-size: 14px; }
+.membros-bloqueio .icon { color: var(--preto); }
+.membros-bloqueio strong { display: block; color: var(--preto); }
+
+/* ------------------------------------------------ Aniversariantes do mês (só membros) */
+.aniversariantes-mes { padding: 6px 14px; }
+.aniversariantes-mes__lista { margin: 0; padding: 0; list-style: none; }
+.niver-mes { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.niver-mes + .niver-mes { border-top: 1px solid var(--cinza-borda); }
+.niver-mes__dia { display: flex; flex-direction: column; align-items: center; justify-content: center; flex: none; width: 46px; height: 50px; border-radius: 12px; background: var(--fundo); line-height: 1; }
+.niver-mes__dia strong { font-size: 20px; font-weight: 900; }
+.niver-mes__dia small { margin-top: 3px; color: var(--cinza-texto); font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .5px; }
+.niver-mes__foto img, .niver-mes__foto .iniciais { width: 40px; height: 40px; }
+.niver-mes__foto img { display: block; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--cinza-borda); }
+.niver-mes__foto .iniciais { font-size: 14px; }
+.niver-mes__nome { flex: 1; min-width: 0; }
+.niver-mes__nome strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.niver-mes__nome small { color: var(--cinza-texto); font-size: 12.5px; }
+.niver-mes--hoje .niver-mes__dia { background: var(--vermelho); }
+.niver-mes--hoje .niver-mes__dia strong, .niver-mes--hoje .niver-mes__dia small { color: var(--branco); }
+.niver-mes--hoje .niver-mes__nome small { color: var(--vermelho); font-weight: 800; }
+.niver-mes--passou { opacity: .55; }
+.aniversariantes-mes__vazio { display: flex; align-items: center; gap: 10px; padding: 12px 0; color: var(--cinza-texto); }
+.aniversariantes-mes__nota { margin: 8px 2px 0; color: var(--cinza-texto); font-size: 12.5px; }
+
+/* Aniversariantes de hoje: título de seção igual aos de membros e do mês. */
+.secao + .aniversario { margin-top: 0; }
+.aniversario__foto { display: block; flex: none; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--cinza-borda); }

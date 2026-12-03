@@ -1,0 +1,26 @@
+{% comment %}
+  Aniversariantes do mês: prévia para o consulado se programar. Só membros
+  veem; mostra o dia e o nome, nunca a idade nem o ano.
+{% endcomment %}
+<h2 class="secao">Aniversariantes do mês <span class="pill">{{ aniversariantes_mes|length }}</span></h2>
+<section class="card aniversariantes-mes" aria-label="Aniversariantes de {{ mes_referencia|date:'F' }}">
+  {% if aniversariantes_mes %}
+  <ul class="aniversariantes-mes__lista">
+    {% for p in aniversariantes_mes %}
+    <li class="niver-mes{% if p.hoje %} niver-mes--hoje{% elif p.passou %} niver-mes--passou{% endif %}">
+      <span class="niver-mes__dia"><strong>{{ p.dia|stringformat:"02d" }}</strong><small>{{ mes_referencia|date:"b" }}</small></span>
+      <span class="niver-mes__foto">
+        {% if p.foto %}<img src="{{ p.foto }}" alt="Foto de {{ p.nome }}" loading="lazy">{% else %}<span class="iniciais iniciais--{{ p.cor }}" aria-hidden="true">{{ p.iniciais }}</span>{% endif %}
+      </span>
+      <span class="niver-mes__nome">
+        <strong>{% if p.eu %}{{ p.nome }} (você){% else %}{{ p.nome }}{% endif %}</strong>
+        <small>{% if p.hoje %}🎂 É hoje!{% elif p.passou %}Já comemorou{% elif p.faltam == 1 %}Amanhã{% else %}Faltam {{ p.faltam }} dias{% endif %}</small>
+      </span>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="aniversariantes-mes__vazio"><span class="icon">cake</span>Nenhum membro faz aniversário em {{ mes_referencia|date:"F"|lower }}.</p>
+  {% endif %}
+</section>
+<p class="aniversariantes-mes__nota">Use a lista para programar uma comemoração. Aparecem só o dia e o nome, nunca a idade.</p>

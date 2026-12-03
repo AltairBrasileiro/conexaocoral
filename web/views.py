@@ -275,6 +275,59 @@ def consulados(request: HttpRequest) -> HttpResponse:
     })
 
 
+MEMBROS_VISIVEIS = 8
+
+
+def _membros_com_foto(usuario: Usuario, consulado: Consulado) -> dict[str, Any]:
+    """
+    Lista de integrantes (nome e foto do perfil) para quem participa do consulado.
+
+    Todo membro aparece e todos os membros veem todos, com ou sem cargo. Ordem:
+    embaixador, cargos (na hierarquia da lista de cargos) e os demais em ordem
+    alfabética. Quem não tem foto aparece com as iniciais, nas cores preto →
+    branco → vermelho.
+    """
+    if not ConsuladoService().pode_ver_whatsapp(usuario, consulado):
+        return {"ve_membros": False}
+    from core.services.aniversario_service import CORES_DAS_INICIAIS, iniciais
+
+    def ordem(m: MembroConsulado) -> tuple:
+        if m.usuario_id == consulado.responsavel_id:
+            return (0, 0, "")
+        if m.cargo:
+            return (1, CARGOS.index(m.cargo) if m.cargo in CARGOS else len(CARGOS), m.usuario.nome.lower())
+        return (2, 0, m.usuario.nome.lower())
+
+    filiacoes = sorted(
+        MembroConsuladoRepository().membros_do_consulado(consulado).filter(usuario__is_active=True),
+        key=ordem,
+    )
+    pessoas, sem_foto = [], 0
+    for m in filiacoes:
+        u = m.usuario
+        partes = u.nome.split()
+        papel = "Embaixador" if u.id == consulado.responsavel_id else m.cargo
+        pessoa = {
+            "nome": u.nome,
+            "primeiro_nome": partes[0] if partes else u.nome,
+            "detalhe": papel or " ".join(partes[1:]),
+            "papel": papel,
+            "foto": u.foto_url,
+            "eu": u.id == usuario.id,
+        }
+        if not pessoa["foto"]:
+            pessoa["iniciais"] = iniciais(u.nome)
+            pessoa["cor"] = CORES_DAS_INICIAIS[sem_foto % 3]
+            sem_foto += 1
+        pessoas.append(pessoa)
+    return {
+        "ve_membros": True,
+        "membros_visiveis": pessoas[:MEMBROS_VISIVEIS],
+        "membros_ocultos": pessoas[MEMBROS_VISIVEIS:],
+        "total_integrantes": len(pessoas),
+    }
+
+
 @login_required
 def consulado_detalhe(request: HttpRequest, pk: int) -> HttpResponse:
     """Módulo 2 — Detalhes do consulado, equipe, próximo jogo e eventos."""
@@ -327,6 +380,8 @@ def consulado_detalhe(request: HttpRequest, pk: int) -> HttpResponse:
         ),
         "pode_oferecer_carona": consulado.aprovado and CaronaService().pode_oferecer(request.user, consulado),
         **AniversarioService().contexto_do_consulado(request.user, consulado),
+        **_membros_com_foto(request.user, consulado),
+        **AniversarioService().aniversariantes_do_mes(request.user, consulado),
         "agora": timezone.now(),
     })
 

@@ -1,5 +1,6 @@
 {% comment %}
-  Aniversariante do dia na página do consulado (só membros, embaixador e admin).
+  Aniversariante do dia (só membros, embaixador e admin), entre "Membros do
+  consulado" e "Aniversariantes do mês".
   A própria pessoa vê a faixa de "Feliz aniversário"; o cartão lista os demais.
 {% endcomment %}
 {% if meu_aniversario %}
@@ -12,12 +13,12 @@
 {% endif %}
 
 {% if outros_aniversariantes %}
+<h2 class="secao">Aniversariantes de hoje <span class="pill">{{ aniversariantes|length }}</span></h2>
 <section class="card aniversario" aria-label="Aniversariantes de hoje">
-  <h2 class="aniversario__titulo"><span class="icon">cake</span>Aniversariantes de hoje</h2>
   <ul class="aniversario__lista">
     {% for p in aniversariantes %}
     <li class="aniversario__pessoa">
-      <span class="iniciais iniciais--{{ p.cor }}" aria-hidden="true">{{ p.iniciais }}</span>
+      {% if p.foto %}<img class="aniversario__foto" src="{{ p.foto }}" alt="Foto de {{ p.nome }}" loading="lazy">{% else %}<span class="iniciais iniciais--{{ p.cor }}" aria-hidden="true">{{ p.iniciais }}</span>{% endif %}
       <div><strong>{{ p.nome }}</strong><small>{% if p.eu %}É você! Faz aniversário hoje{% else %}Faz aniversário hoje{% endif %}</small></div>
       <span class="aniversario__bolo" aria-hidden="true">🎂</span>
     </li>
