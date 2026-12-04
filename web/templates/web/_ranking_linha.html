@@ -1,0 +1,9 @@
+<li class="ranking-bolao__linha{% if c.eu %} ranking-bolao__linha--eu{% endif %}">
+  <span class="ranking-bolao__pos{% if c.posicao == 1 and c.pontos %} ranking-bolao__pos--1{% endif %}">{{ c.posicao }}</span>
+  {% if c.foto %}<img class="ranking-bolao__foto" src="{{ c.foto }}" alt="" loading="lazy">{% else %}<span class="iniciais iniciais--{{ c.cor }} ranking-bolao__ini" aria-hidden="true">{{ c.iniciais }}</span>{% endif %}
+  <span class="ranking-bolao__nome">
+    <strong>{% if c.eu %}Você{% else %}{{ c.nome }}{% endif %}</strong>
+    <small>{{ c.exatos }} placar{{ c.exatos|pluralize:"es" }} exato{{ c.exatos|pluralize }} · {{ c.jogos }} jogo{{ c.jogos|pluralize }}</small>
+  </span>
+  <span class="ranking-bolao__pts">{{ c.pontos }} <small>pts</small></span>
+</li>

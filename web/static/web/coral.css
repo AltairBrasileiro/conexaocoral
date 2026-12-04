@@ -1717,3 +1717,69 @@ body:not(.pagina-mapa) .conteudo::after { content: ""; display: block; height: 6
 /* Aniversariantes de hoje: título de seção igual aos de membros e do mês. */
 .secao + .aniversario { margin-top: 0; }
 .aniversario__foto { display: block; flex: none; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--cinza-borda); }
+
+/* --------------------------------------------------------------- Bolão Coral */
+/* Faixa e bolinhas sempre preto → branco → vermelho: o preto nunca encosta no vermelho. */
+.bolao { position: relative; overflow: hidden; padding: 0; }
+.bolao::before { content: ""; display: block; height: 5px; background: linear-gradient(90deg, var(--preto) 0 33.3%, var(--branco) 33.3% 66.6%, var(--vermelho) 66.6%); }
+.bolao__bloco { padding: 14px; }
+.bolao__bloco + .bolao__bloco { border-top: 1px solid var(--cinza-borda); }
+.bolao__rotulo { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; color: var(--cinza-texto); font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+.bolao__rotulo .icon { font-size: 18px; }
+.bolao__aviso { display: flex; gap: 6px; align-items: flex-start; margin: 0; color: var(--cinza-texto); font-size: 14px; }
+.bolao__aviso strong { color: var(--preto); }
+.placar-palpite { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto minmax(0, 1fr); align-items: center; gap: 8px; }
+.placar-palpite__time { font-weight: 800; font-size: 14px; line-height: 1.2; text-align: center; overflow-wrap: anywhere; }
+.placar-palpite__gol {
+  width: 54px; height: 56px; padding: 0; border: 1.5px solid var(--cinza-borda); border-radius: 12px; background: var(--branco);
+  font: 900 26px/1 Inter, system-ui, sans-serif; text-align: center; color: var(--preto); -moz-appearance: textfield;
+}
+.placar-palpite__gol::-webkit-outer-spin-button, .placar-palpite__gol::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.placar-palpite__gol:focus { outline: none; border-color: var(--preto); }
+.placar-palpite__x { font-weight: 900; color: var(--cinza-texto); }
+/* Jogo fora de casa: o adversário (mandante) fica à esquerda, como no placar. */
+.placar-palpite--fora .placar-palpite__adv { order: 1; }
+.placar-palpite--fora .placar-palpite__gol--adv { order: 2; }
+.placar-palpite--fora .placar-palpite__x { order: 3; }
+.placar-palpite--fora .placar-palpite__gol--sc { order: 4; }
+.placar-palpite--fora .placar-palpite__sc { order: 5; }
+.bolao__salvar { width: 100%; margin-top: 12px; }
+.bolao__ajuda { margin: 6px 0 0; color: var(--cinza-texto); font-size: 12.5px; text-align: center; }
+.bolao__premio { display: flex; gap: 8px; align-items: flex-start; margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--fundo); font-size: 14px; }
+.bolao__premio .icon { color: var(--vermelho); font-variation-settings: "FILL" 1; }
+.bolao__ver { width: 100%; margin-top: 10px; }
+.ranking-bolao { margin: 0; padding: 0; list-style: none; }
+.ranking-bolao--pagina { padding: 4px 14px; }
+.ranking-bolao__linha { display: flex; align-items: center; gap: 10px; padding: 9px 0; }
+.ranking-bolao__linha + .ranking-bolao__linha { border-top: 1px solid var(--cinza-borda); }
+.ranking-bolao__pos { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--fundo); font-size: 13px; font-weight: 900; }
+.ranking-bolao__pos--1 { background: var(--vermelho); color: var(--branco); }
+.ranking-bolao__foto, .ranking-bolao__ini { flex: none; width: 36px; height: 36px; }
+.ranking-bolao__foto { display: block; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--cinza-borda); }
+.ranking-bolao__ini { font-size: 12px; }
+.ranking-bolao__nome { flex: 1; min-width: 0; }
+.ranking-bolao__nome strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14.5px; }
+.ranking-bolao__nome small { color: var(--cinza-texto); font-size: 12px; }
+.ranking-bolao__linha--eu .ranking-bolao__nome strong { color: var(--vermelho); }
+.ranking-bolao__pts { flex: none; font-size: 16px; font-weight: 900; }
+.ranking-bolao__pts small { color: var(--cinza-texto); font-size: 11px; font-weight: 700; }
+.bolao-lider { position: relative; overflow: hidden; margin-top: 14px; padding: 22px 14px 16px; text-align: center; }
+.bolao-lider::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(90deg, var(--preto) 0 33.3%, var(--branco) 33.3% 66.6%, var(--vermelho) 66.6%); }
+.bolao-lider__trofeu { font-size: 38px; line-height: 1; }
+.bolao-lider small { display: block; margin-top: 8px; color: var(--cinza-texto); font-size: 12px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; }
+.bolao-lider strong { display: block; margin-top: 2px; font-size: 21px; font-weight: 900; }
+.bolao-lider span { display: block; margin-top: 4px; color: var(--vermelho); font-weight: 800; }
+.bolao-premio { margin-top: 12px; }
+.bolao-premio__editar { margin-top: 10px; }
+.bolao-premio__editar > summary { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; cursor: pointer; list-style: none; }
+.bolao-premio__editar > summary::-webkit-details-marker { display: none; }
+.bolao-premio__editar .formulario { margin-top: 10px; }
+.bolao-compartilhar { display: grid; gap: 10px; margin-top: 16px; }
+.bolao-compartilhar .botao { width: 100%; }
+.bolao-compartilhar .apoio { margin: 0; text-align: center; }
+.bolao-jogo__palpites li { display: flex; align-items: center; gap: 10px; }
+.bolao-jogo__palpites li > span:first-child { flex: 1; min-width: 0; }
+.bolao-jogo__palpite { font-weight: 900; }
+.placar-final { margin: 16px 0 0; padding: 12px 14px 4px; border: 1.5px dashed var(--cinza-borda); border-radius: var(--raio); }
+.placar-final legend { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-weight: 800; }
+.placar-final legend small { color: var(--cinza-texto); font-weight: 500; }

@@ -18,6 +18,13 @@
     {% include "web/_campo.html" with campo=form.campeonato %}
     {% include "web/_campo.html" with campo=form.data_hora %}
     {% include "web/_campo.html" with campo=form.canal_transmissao %}
+    <fieldset class="placar-final">
+      <legend><span class="icon">scoreboard</span>Placar final <small>(depois do jogo · vale para o Bolão Coral)</small></legend>
+      <div class="formulario__linha">
+        {% include "web/_campo.html" with campo=form.gols_santa_cruz %}
+        {% include "web/_campo.html" with campo=form.gols_adversario %}
+      </div>
+    </fieldset>
     <div class="formulario__acoes">
       <a class="botao-texto" href="{% url 'web:admin-partidas' %}">Cancelar</a>
       <button type="submit" class="botao botao--compacto"><span class="icon">save</span>Salvar</button>

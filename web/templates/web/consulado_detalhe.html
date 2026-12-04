@@ -146,6 +146,8 @@
     <div class="card linha"><span class="icon">event_busy</span>Nenhum jogo agendado.</div>
   {% endif %}
 
+  {% if bolao %}{% include "web/_bolao.html" %}{% elif bolao_a_criar %}{% include "web/_bolao_criar.html" %}{% endif %}
+
 
   <h2 class="secao">Eventos do consulado <span class="pill">{{ eventos|length }}</span></h2>
   {% for evento in eventos %}

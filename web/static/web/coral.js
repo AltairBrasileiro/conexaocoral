@@ -119,6 +119,29 @@
     }
   }
 
+  // ------------------------------------- Compartilhar PDF (ex.: ranking do Bolão Coral)
+  // No celular abre a tela de compartilhar com o arquivo (para mandar ao grupo do
+  // WhatsApp); sem esse recurso, o link segue normal e o PDF é baixado.
+  document.querySelectorAll("a[data-compartilhar-pdf]").forEach(function (link) {
+    link.addEventListener("click", function (e) {
+      if (!navigator.canShare || !window.File || !window.fetch) return;
+      e.preventDefault();
+      fetch(link.href, { credentials: "same-origin" })
+        .then(function (r) { if (!r.ok) throw new Error("pdf"); return r.blob(); })
+        .then(function (blob) {
+          var arquivo = new File([blob], link.dataset.compartilharPdf, { type: "application/pdf" });
+          if (navigator.canShare({ files: [arquivo] })) {
+            return navigator.share({ files: [arquivo], title: link.dataset.titulo || "" });
+          }
+          window.location.href = link.href;
+        })
+        .catch(function (erro) {
+          // Fechar a tela de compartilhar não é erro; qualquer outro problema cai no download.
+          if (!erro || erro.name !== "AbortError") window.location.href = link.href;
+        });
+    });
+  });
+
   // ------------------------------------------------ Pré-visualização de imagem
   document.querySelectorAll("input[data-previa-imagem]").forEach(function (campo) {
     var previa = document.querySelector('[data-previa-de="' + campo.id + '"]');

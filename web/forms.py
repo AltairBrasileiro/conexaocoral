@@ -650,17 +650,24 @@ class PartidaForm(forms.ModelForm):
 
     class Meta:
         model = Partida
-        fields = ("adversario", "mando_campo", "campeonato", "data_hora", "canal_transmissao")
+        fields = (
+            "adversario", "mando_campo", "campeonato", "data_hora", "canal_transmissao",
+            "gols_santa_cruz", "gols_adversario",
+        )
         labels = {
             "adversario": "Adversário",
             "mando_campo": "Mando de campo",
             "campeonato": "Campeonato",
             "canal_transmissao": "Onde assistir (opcional)",
+            "gols_santa_cruz": "Gols do Santa Cruz",
+            "gols_adversario": "Gols do adversário",
         }
         widgets = {
             "adversario": forms.TextInput(attrs={"placeholder": "Ex.: Náutico"}),
             "campeonato": forms.TextInput(attrs={"placeholder": "Ex.: Campeonato Pernambucano"}),
             "canal_transmissao": forms.TextInput(attrs={"placeholder": "Ex.: TV Globo, Premiere"}),
+            "gols_santa_cruz": forms.NumberInput(attrs={"min": 0, "max": 20, "inputmode": "numeric"}),
+            "gols_adversario": forms.NumberInput(attrs={"min": 0, "max": 20, "inputmode": "numeric"}),
         }
         error_messages = {
             "adversario": {"required": "Informe o adversário."},

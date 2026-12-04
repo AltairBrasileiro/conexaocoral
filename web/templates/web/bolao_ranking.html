@@ -1,0 +1,93 @@
+{% extends "web/app.html" %}
+{% load coral %}
+{% block titulo %}Bolão Coral · {{ consulado.nome }} · Conexão Coral{% endblock %}
+
+{% block conteudo %}
+<div class="pagina pagina--estreita">
+  <a class="voltar" href="{% url 'web:consulado' consulado.pk %}#bolao"><span class="icon">arrow_back</span>{{ consulado.nome }}</a>
+  <h1 class="titulo-pagina">Bolão Coral</h1>
+  <p class="apoio">{{ consulado.nome }} · ranking de {{ mes_nome }} de {{ ano }}</p>
+
+  <nav class="chips chips--rolagem" aria-label="Mês do ranking">
+    {% for m in meses %}
+    <a class="chip{% if m.ativo %} chip--ativo{% endif %}" href="?mes={{ m.param }}"{% if m.ativo %} aria-current="page"{% endif %}>{{ m.nome }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="card bolao-lider" aria-label="Liderança do mês">
+    {% if lideres %}
+      <div class="bolao-lider__trofeu" aria-hidden="true">🏆</div>
+      <small>{% if encerrado %}1º lugar em {{ mes_nome }}{% else %}Liderando {{ mes_nome }}{% endif %}</small>
+      <strong>{% for c in lideres %}{{ c.nome }}{% if not forloop.last %} e {% endif %}{% endfor %}</strong>
+      <span>{{ lideres.0.pontos }} pontos · {{ lideres.0.exatos }} placar{{ lideres.0.exatos|pluralize:"es" }} exato{{ lideres.0.exatos|pluralize }}</span>
+    {% else %}
+      <div class="bolao-lider__trofeu" aria-hidden="true">⚽</div>
+      <small>{{ mes_nome|capfirst }}</small>
+      <strong>Ninguém pontuou ainda</strong>
+      <span>Os pontos aparecem quando o placar final de um jogo é lançado.</span>
+    {% endif %}
+  </section>
+
+  {% if premio or pode_definir_premio %}
+  <section class="card card--padding bolao-premio">
+    {% if premio %}<p class="bolao__premio"><span class="icon">emoji_events</span><span><strong>Prêmio de {{ mes_nome }}:</strong> {{ premio }}</span></p>{% endif %}
+    {% if pode_definir_premio %}
+    <details class="bolao-premio__editar"{% if not premio %} open{% endif %}>
+      <summary><span class="icon">edit</span>{% if premio %}Alterar o prêmio{% else %}Definir o prêmio de {{ mes_nome }}{% endif %}</summary>
+      <form method="post" action="{% url 'web:bolao-premio' consulado.pk %}" class="formulario">
+        {% csrf_token %}
+        <input type="hidden" name="mes" value="{{ mes_param }}">
+        <div class="campo">
+          <label for="premio">Prêmio do mês (opcional)</label>
+          <input type="text" id="premio" name="premio" maxlength="200" value="{{ premio }}" placeholder="Ex.: camisa oficial para o 1º lugar">
+          <small class="campo__ajuda">Cada consulado define a sua premiação. Deixe em branco e salve para remover.</small>
+        </div>
+        <div class="formulario__acoes"><button type="submit" class="botao botao--compacto"><span class="icon">save</span>Salvar prêmio</button></div>
+      </form>
+    </details>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <h2 class="secao">Classificação <span class="pill">{{ ranking|length }}</span></h2>
+  {% if ranking %}
+  <ol class="card ranking-bolao ranking-bolao--pagina">
+    {% for c in ranking %}{% include "web/_ranking_linha.html" %}{% endfor %}
+  </ol>
+  {% else %}
+  <div class="card linha"><span class="icon">leaderboard</span>Ninguém pontuou em {{ mes_nome }} ainda.</div>
+  {% endif %}
+
+  <div class="bolao-compartilhar">
+    <a class="botao botao--whatsapp" href="{{ link_whatsapp }}" target="_blank" rel="noopener"><span class="icon">chat</span>Compartilhar no WhatsApp</a>
+    <a class="botao botao--contorno" href="{% url 'web:bolao-pdf' consulado.pk %}?mes={{ mes_param }}" download="{{ arquivo_pdf }}"
+       data-compartilhar-pdf="{{ arquivo_pdf }}" data-titulo="Bolão Coral · {{ consulado.nome }}"><span class="icon">picture_as_pdf</span>Compartilhar ranking em PDF</a>
+    <p class="apoio pequeno">No celular, o PDF abre a tela de compartilhar para enviar direto ao grupo; no computador, o arquivo é baixado.</p>
+  </div>
+
+  {% if jogos %}
+  <h2 class="secao">Jogos de {{ mes_nome }}</h2>
+  {% for j in jogos %}
+  <details class="card expansivel bolao-jogo">
+    <summary>
+      <span class="icon">sports_soccer</span>
+      <span class="expansivel__texto">
+        <strong>{% if j.partida.tem_placar %}Santa Cruz {{ j.partida.gols_santa_cruz }} x {{ j.partida.gols_adversario }} {{ j.partida.adversario }}{% else %}{{ j.partida|confronto }}{% endif %}</strong>
+        <small>{{ j.partida.data_hora|dia_hora_curto }} · {% if j.partida.tem_placar %}placar final{% else %}aguardando o placar final{% endif %} · {{ j.palpites|length }} palpite{{ j.palpites|length|pluralize }}</small>
+      </span>
+      <span class="icon expansivel__seta">expand_more</span>
+    </summary>
+    <ul class="lista bolao-jogo__palpites">
+      {% for p in j.palpites %}
+      <li><span>{{ p.nome }}</span><span class="bolao-jogo__palpite">{{ p.palpite.gols_santa_cruz }} x {{ p.palpite.gols_adversario }}</span>{% if p.pontos is not None %}<span class="pill{% if p.pontos == 3 %} pill--vermelho{% endif %}">{{ p.pontos }} pt{{ p.pontos|pluralize }}</span>{% endif %}</li>
+      {% empty %}
+      <li class="apoio">Nenhum membro palpitou neste jogo.</li>
+      {% endfor %}
+    </ul>
+  </details>
+  {% endfor %}
+  {% endif %}
+
+  <p class="apoio pequeno nota-painel">Placar exato vale 3 pontos e acertar o resultado (vitória, empate ou derrota do Santa Cruz) vale 1 ponto. No empate, fica à frente quem tem mais placares exatos. Os palpites de cada jogo aparecem aqui depois que a partida começa.</p>
+</div>
+{% endblock %}

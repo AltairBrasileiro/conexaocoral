@@ -1,0 +1,52 @@
+{% load coral %}
+{% comment %}
+  Bolão Coral, logo abaixo do próximo jogo (integrantes do consulado e admin, depois que o consulado cria o seu bolão).
+  Cores das bolinhas e faixas sempre em sequência preto → branco → vermelho.
+{% endcomment %}
+<h2 class="secao" id="bolao">Bolão Coral {% if bolao.partida %}<span class="pill">{{ bolao.total_palpites }} palpite{{ bolao.total_palpites|pluralize }}</span>{% endif %}</h2>
+<section class="card bolao" aria-label="Bolão Coral">
+  <div class="bolao__bloco">
+    <p class="bolao__rotulo"><span class="icon">edit_note</span>{% if bolao.abertos %}Seu palpite{% else %}Palpites{% endif %}</p>
+    {% if not bolao.partida %}
+      <p class="bolao__aviso">Nenhum jogo agendado para palpitar. Assim que a próxima partida entrar no calendário, os palpites abrem aqui.</p>
+    {% elif bolao.abertos and bolao.pode_participar %}
+      {% with p=bolao.partida palpite=bolao.meu_palpite %}
+      <form method="post" action="{% url 'web:bolao-palpite' consulado.pk p.pk %}" class="bolao__form">
+        {% csrf_token %}
+        <div class="placar-palpite{% if p.mando_campo == 'FORA' %} placar-palpite--fora{% endif %}">
+          <label class="placar-palpite__time placar-palpite__sc" for="gols-sc">Santa Cruz</label>
+          <input class="placar-palpite__gol placar-palpite__gol--sc" id="gols-sc" type="number" name="gols_santa_cruz" min="0" max="{{ bolao.gols_maximo }}" inputmode="numeric" required value="{% if palpite %}{{ palpite.gols_santa_cruz }}{% endif %}" placeholder="0" aria-label="Gols do Santa Cruz">
+          <span class="placar-palpite__x" aria-hidden="true">x</span>
+          <input class="placar-palpite__gol placar-palpite__gol--adv" id="gols-adv" type="number" name="gols_adversario" min="0" max="{{ bolao.gols_maximo }}" inputmode="numeric" required value="{% if palpite %}{{ palpite.gols_adversario }}{% endif %}" placeholder="0" aria-label="Gols do {{ p.adversario }}">
+          <label class="placar-palpite__time placar-palpite__adv" for="gols-adv">{{ p.adversario }}</label>
+        </div>
+        <button type="submit" class="botao botao--compacto bolao__salvar"><span class="icon">check</span>{% if palpite %}Atualizar palpite{% else %}Salvar palpite{% endif %}</button>
+        <p class="bolao__ajuda">{% if palpite %}Palpite salvo. {% endif %}Você pode mudar até {{ p.data_hora|dia_hora_curto }}.</p>
+      </form>
+      {% endwith %}
+    {% elif bolao.abertos and not bolao.pode_participar %}
+      <p class="bolao__aviso">Os palpites de {{ bolao.partida|confronto }} estão abertos para os membros do consulado.</p>
+    {% else %}
+      <p class="bolao__aviso"><span class="icon">lock_clock</span>Palpites de {{ bolao.partida|confronto }} fechados: o jogo já começou.
+        {% if bolao.meu_palpite %}Seu palpite: <strong>Santa Cruz {{ bolao.meu_palpite.gols_santa_cruz }} x {{ bolao.meu_palpite.gols_adversario }} {{ bolao.partida.adversario }}</strong>.{% endif %}</p>
+    {% endif %}
+  </div>
+
+  {% if bolao.premio %}
+  <div class="bolao__bloco">
+    <p class="bolao__premio"><span class="icon">emoji_events</span><span><strong>Prêmio de {{ bolao.mes_nome }}:</strong> {{ bolao.premio }}</span></p>
+  </div>
+  {% endif %}
+
+  <div class="bolao__bloco">
+    <p class="bolao__rotulo"><span class="icon">leaderboard</span>Ranking de {{ bolao.mes_nome }}</p>
+    {% if bolao.top %}
+    <ol class="ranking-bolao">
+      {% for c in bolao.top %}{% include "web/_ranking_linha.html" %}{% endfor %}
+    </ol>
+    {% else %}
+    <p class="bolao__aviso">Ninguém pontuou em {{ bolao.mes_nome }} ainda. Os pontos aparecem quando o placar final de um jogo é lançado.</p>
+    {% endif %}
+    <a class="botao botao--contorno botao--compacto bolao__ver" href="{% url 'web:bolao' consulado.pk %}"><span class="icon">leaderboard</span>Ver ranking completo</a>
+  </div>
+</section>

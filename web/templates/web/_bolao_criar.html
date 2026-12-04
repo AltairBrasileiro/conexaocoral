@@ -1,0 +1,18 @@
+{% comment %}
+  Consulado ainda sem Bolão Coral (só membros veem): quem organiza cria, os demais recebem um aviso.
+{% endcomment %}
+<h2 class="secao" id="bolao">Bolão Coral</h2>
+<section class="card bolao" aria-label="Bolão Coral">
+  <div class="bolao__bloco">
+    {% if bolao_a_criar.pode_criar %}
+      <p class="bolao__rotulo"><span class="icon">emoji_events</span>Bolão do consulado</p>
+      <p class="bolao__aviso">Crie o Bolão Coral do {{ consulado.nome }}: os membros palpitam no placar dos jogos do Santa Cruz, disputam o ranking do mês e você pode definir um prêmio. Só os membros do consulado participam.</p>
+      <form method="post" action="{% url 'web:bolao-criar' consulado.pk %}" class="bolao__form">
+        {% csrf_token %}
+        <button type="submit" class="botao botao--compacto bolao__salvar"><span class="icon">add_circle</span>Criar o Bolão Coral</button>
+      </form>
+    {% else %}
+      <p class="bolao__aviso"><span class="icon">hourglass_empty</span>O consulado ainda não criou o seu Bolão Coral. Quando o embaixador ou um membro com cargo criar, os palpites abrem aqui.</p>
+    {% endif %}
+  </div>
+</section>
