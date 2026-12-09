@@ -1619,14 +1619,16 @@ body:has(.abas) .conteudo { padding-bottom: var(--altura-nav); }
   transition: transform .15s ease, box-shadow .15s ease;
   -webkit-tap-highlight-color: transparent;
 }
-.coracao-apoio > .icon { font-size: 24px; font-variation-settings: "FILL" 1; animation: batida 7s ease-in-out 2s infinite; }
+.coracao-apoio > .icon { font-size: 24px; font-variation-settings: "FILL" 1; }
+/* Bate só junto com o convite (uma vez por sessão), não o tempo todo. */
+.coracao-apoio--balao > .icon { animation: batida 1.4s ease-in-out 2; }
 .coracao-apoio:hover, .coracao-apoio:focus-visible { transform: scale(1.08); box-shadow: 0 6px 18px rgba(0, 0, 0, .22), 0 0 0 1px var(--cinza-borda); }
 .coracao-apoio:active { transform: scale(.94); }
 @keyframes batida {
-  0%, 86%, 100% { transform: scale(1); }
-  89% { transform: scale(1.18); }
-  92% { transform: scale(1); }
-  95% { transform: scale(1.12); }
+  0%, 60%, 100% { transform: scale(1); }
+  15% { transform: scale(1.2); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.14); }
 }
 .coracao-apoio__balao {
   position: absolute;
@@ -1648,8 +1650,8 @@ body:has(.abas) .conteudo { padding-bottom: var(--altura-nav); }
 }
 .coracao-apoio__balao strong { display: block; color: var(--vermelho); }
 .coracao-apoio--balao .coracao-apoio__balao { opacity: 1; transform: translate(0, -50%); }
-/* Espaço no fim das páginas para o coração não cobrir o último botão. */
-body:not(.pagina-mapa) .conteudo::after { content: ""; display: block; height: 64px; }
+/* Espaço no fim das páginas que mostram o coração, para ele não cobrir o último botão. */
+body:not(.pagina-mapa) .conteudo--com-coracao::after { content: ""; display: block; height: 64px; }
 /* No mapa, o coração fica logo abaixo da busca (embaixo estão os controles do mapa). */
 .pagina-mapa .coracao-apoio { position: absolute; top: 76px; bottom: auto; right: 16px; z-index: 550; }
 @media (min-width: 860px) {

@@ -177,6 +177,17 @@ class CoracaoDoApoieTests(TestCase):
     def test_coracao_nao_aparece_na_propria_pagina_do_apoie(self):
         self.assertNotContains(self.client.get(reverse("web:apoie")), "data-coracao-apoio")
 
+    def test_coracao_some_de_formularios_e_conta(self):
+        for rota in ("web:minha-conta", "web:reportar", "web:solicitar-consulado", "web:meus-negocios"):
+            with self.subTest(rota=rota):
+                resposta = self.client.get(reverse(rota))
+                self.assertNotContains(resposta, "data-coracao-apoio")
+                self.assertNotContains(resposta, "conteudo--com-coracao")
+
+    def test_convite_usa_o_conexao_coral(self):
+        resposta = self.client.get(reverse("web:partidas"))
+        self.assertContains(resposta, "Apoie o Conexão Coral</strong>")
+
     def test_visitante_nao_ve_o_coracao(self):
         self.client.logout()
         self.assertNotContains(self.client.get(reverse("web:inicio")), "data-coracao-apoio")

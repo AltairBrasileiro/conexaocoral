@@ -55,7 +55,7 @@
   </div>
   <div class="faixa" aria-hidden="true"></div>
 </header>
-<main class="conteudo">
+<main class="conteudo{% if mostra_coracao %} conteudo--com-coracao{% endif %}">
   {% if user.is_authenticated and user.dados_pendentes and aba != "conta" %}
   <div class="aviso-cadastro aviso-cadastro--topo" role="status">
     <span class="icon">badge</span>
@@ -64,11 +64,11 @@
   </div>
   {% endif %}
   {% block conteudo %}{% endblock %}
-  {% if request.resolver_match.url_name != "apoie" %}
-  {# Coração flutuante: leva ao "Apoie o Conexão Coral" sem atrapalhar a navegação. #}
+  {% if mostra_coracao %}
+  {# Coração flutuante (só nas telas de vitrine): leva ao "Apoie o Conexão Coral". #}
   <a class="coracao-apoio" href="{% url 'web:apoie' %}" aria-label="Apoie o Conexão Coral" title="Apoie o Conexão Coral" data-coracao-apoio>
     <span class="icon" aria-hidden="true">favorite</span>
-    <span class="coracao-apoio__balao" aria-hidden="true">Curte o app? <strong>Apoie a Conexão Coral</strong></span>
+    <span class="coracao-apoio__balao" aria-hidden="true">Curte o app? <strong>Apoie o Conexão Coral</strong></span>
   </a>
   {% endif %}
 </main>
