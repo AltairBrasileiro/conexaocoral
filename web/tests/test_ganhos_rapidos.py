@@ -79,15 +79,16 @@ class AgendaTests(Base):
         self.assertContains(self.client.get(self.url_consulado), reverse("web:partida-agenda", args=[partida.pk]))
         self.assertContains(self.client.get(reverse("web:partidas")), reverse("web:partida-agenda", args=[partida.pk]))
 
-    def test_exige_login(self):
-        evento = criar_evento(self.consulado)
-        resposta = self.client.get(reverse("web:evento-agenda", args=[evento.pk]))
-        self.assertEqual(resposta.status_code, 302)
+    def test_visitante_baixa_so_o_evento_aberto_a_todos(self):
+        aberto = criar_evento(self.consulado)
+        exclusivo = criar_evento(self.consulado, exclusivo_membros=True)
+        self.assertEqual(self.client.get(reverse("web:evento-agenda", args=[aberto.pk])).status_code, 200)
+        self.assertEqual(self.client.get(reverse("web:evento-agenda", args=[exclusivo.pk])).status_code, 302)
 
 
 class CompartilharTests(Base):
     def test_evento_com_mensagem_pronta_no_whatsapp(self):
-        criar_evento(self.consulado, titulo="Telão da final", limite_vagas=40)
+        evento = criar_evento(self.consulado, titulo="Telão da final", limite_vagas=40)
         self.client.force_login(self.membro)
         html = self.client.get(self.url_consulado).content.decode()
         inicio = html.index("https://wa.me/?text=")
@@ -96,7 +97,7 @@ class CompartilharTests(Base):
         self.assertIn("*Telão da final*", texto)
         self.assertIn("📍 Consulado CoralJampa", texto)
         self.assertIn("Vagas limitadas: 40", texto)
-        self.assertTrue(texto.endswith(self.url_consulado))
+        self.assertTrue(texto.endswith(reverse("web:evento", args=[evento.pk])))
 
     def test_carona_com_vagas_pode_ser_divulgada(self):
         criar_carona(self.consulado)
@@ -153,6 +154,6 @@ class PreviaDoLinkTests(Base):
         self.assertContains(resposta, '<meta property="og:title" content="Conexão Coral · A Nação Tricolor conectada">')
 
     def test_landing_tem_a_imagem_padrao(self):
-        resposta = self.client.get(reverse("web:consulados"))
+        resposta = self.client.get(reverse("web:inicio"))
         self.assertContains(resposta, 'content="http://testserver/static/web/og-conexao-coral.png"')
         self.assertContains(resposta, '<meta name="twitter:card" content="summary_large_image">')

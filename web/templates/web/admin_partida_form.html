@@ -4,7 +4,7 @@
 
 {% block conteudo %}
 <div class="pagina pagina--formulario">
-  <a class="voltar" href="{% url 'web:admin-partidas' %}"><span class="icon">arrow_back</span>Partidas</a>
+  <a class="voltar" href="{{ voltar_url }}"><span class="icon">arrow_back</span>Partidas</a>
   <h1 class="titulo-pagina">{% if partida %}Editar partida{% else %}Nova partida{% endif %}</h1>
   {% if partida %}<p class="apoio">{{ partida|confronto }}</p>{% endif %}
 
@@ -26,7 +26,7 @@
       </div>
     </fieldset>
     <div class="formulario__acoes">
-      <a class="botao-texto" href="{% url 'web:admin-partidas' %}">Cancelar</a>
+      <a class="botao-texto" href="{{ voltar_url }}">Cancelar</a>
       <button type="submit" class="botao botao--compacto"><span class="icon">save</span>Salvar</button>
     </div>
   </form>

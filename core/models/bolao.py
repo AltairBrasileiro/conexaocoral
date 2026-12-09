@@ -64,6 +64,29 @@ class PalpiteBolao(models.Model):
         return f"{self.usuario} · {self.gols_santa_cruz} x {self.gols_adversario}"
 
 
+class LembreteBolao(models.Model):
+    """
+    Registro do e-mail "falta o seu palpite" enviado a um torcedor para uma
+    partida: garante um único lembrete por jogo, mesmo com o cron rodando várias vezes.
+    """
+
+    usuario = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="lembretes_bolao", verbose_name="usuário",
+    )
+    partida = models.ForeignKey(Partida, on_delete=models.CASCADE, related_name="lembretes", verbose_name="partida")
+    enviado_em = models.DateTimeField("enviado em", auto_now_add=True)
+
+    class Meta:
+        verbose_name = "lembrete do Bolão Coral"
+        verbose_name_plural = "lembretes do Bolão Coral"
+        constraints = [
+            models.UniqueConstraint(fields=["usuario", "partida"], name="uq_lembrete_bolao_usuario_partida"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.usuario} · {self.partida}"
+
+
 class PremioBolao(models.Model):
     """Prêmio do mês (texto livre) que cada consulado define para o seu Bolão Coral."""
 

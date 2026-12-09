@@ -17,6 +17,7 @@ from django.contrib import messages
 from django.contrib.auth import login, update_session_auth_hash
 from django.contrib.auth import views as auth_views
 from django.contrib.auth.decorators import login_required
+from django.contrib.auth.views import redirect_to_login
 from django.core.exceptions import PermissionDenied
 from django.db.models import Count, Prefetch, Q
 from django.db.models.functions import Lower
@@ -199,10 +200,18 @@ class SairView(auth_views.LogoutView):
     pass
 
 
+def _proximo_seguro(request: HttpRequest) -> str:
+    """O ``next`` do cadastro (ex.: a página pública do consulado), se for deste site."""
+    proximo = request.POST.get("next") or request.GET.get("next") or ""
+    seguro = url_has_allowed_host_and_scheme(proximo, allowed_hosts={request.get_host()}, require_https=request.is_secure())
+    return proximo if proximo and seguro else ""
+
+
 def cadastro(request: HttpRequest) -> HttpResponse:
-    """Cadastro de torcedor na tela inicial; a conta já entra logada."""
+    """Cadastro de torcedor na tela inicial; a conta já entra logada e volta para a página de onde veio."""
+    proximo = _proximo_seguro(request)
     if request.user.is_authenticated:
-        return redirect("web:consulados")
+        return redirect(proximo or "web:consulados")
     form = CadastroForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
         dados = form.cleaned_data
@@ -225,15 +234,13 @@ def cadastro(request: HttpRequest) -> HttpResponse:
         else:
             login(request, usuario, backend="django.contrib.auth.backends.ModelBackend")
             messages.success(request, f"Bem-vindo(a) ao Conexão Coral, {usuario.get_short_name()}!")
-            return redirect("web:consulados")
-    return render(request, "web/cadastro.html", {"form": form})
+            return redirect(proximo or "web:consulados")
+    return render(request, "web/cadastro.html", {"form": form, "proximo": proximo})
 
 
 # ---------------------------------------------------------------- landing page
-def inicio(request: HttpRequest) -> HttpResponse:
-    """Página inicial: a landing page para visitantes; o mapa de consulados para quem já entrou."""
-    if request.user.is_authenticated:
-        return consulados(request)
+def landing(request: HttpRequest) -> HttpResponse:
+    """Landing page dos visitantes (a página inicial está em ``views_inicio.inicio``)."""
     return render(request, "web/landing.html", {
         "total_consulados": Consulado.objects.filter(status_aprovacao=StatusAprovacao.APROVADO).count(),
         "total_torcedores": Usuario.objects.filter(is_active=True).count(),
@@ -334,9 +341,12 @@ def _membros_com_foto(usuario: Usuario, consulado: Consulado) -> dict[str, Any]:
     }
 
 
-@login_required
 def consulado_detalhe(request: HttpRequest, pk: int) -> HttpResponse:
-    """Módulo 2 — Detalhes do consulado, equipe, próximo jogo e eventos."""
+    """Módulo 2 — Detalhes do consulado, equipe, próximo jogo e eventos (visitante: a versão pública)."""
+    if not request.user.is_authenticated:
+        from web.views_inicio import consulado_publico
+
+        return consulado_publico(request, pk)
     consulado = get_object_or_404(ConsuladoRepository().visiveis_para(request.user), pk=pk)
     partida = _proxima_partida()
     eventos = (
@@ -390,6 +400,7 @@ def consulado_detalhe(request: HttpRequest, pk: int) -> HttpResponse:
         **AniversarioService().aniversariantes_do_mes(request.user, consulado),
         **BolaoService().contexto_consulado(request.user, consulado, partida),
         "agora": timezone.now(),
+        "og": open_graph.do_consulado(request, consulado) if consulado.aprovado else None,
     })
 
 
@@ -405,15 +416,21 @@ def confirmar_presenca(request: HttpRequest, pk: int) -> HttpResponse:
     return redirect("web:consulado", pk=evento.consulado_id)
 
 
-@login_required
 def evento_agenda(request: HttpRequest, pk: int) -> HttpResponse:
-    """Arquivo .ics para "Adicionar à agenda"."""
-    evento = get_object_or_404(EventoRepository().visiveis_para(request.user).select_related("consulado"), pk=pk)
+    """Arquivo .ics para "Adicionar à agenda" (visitante: só eventos da página pública)."""
+    if request.user.is_authenticated:
+        evento = get_object_or_404(EventoRepository().visiveis_para(request.user).select_related("consulado"), pk=pk)
+    else:
+        from web.views_inicio import evento_publico
+
+        evento = evento_publico(pk)
+        if evento is None:
+            return redirect_to_login(request.get_full_path())
     return resposta_ics(ics_do_evento(evento), evento.titulo)
 
 
-@login_required
 def partida_agenda(request: HttpRequest, pk: int) -> HttpResponse:
+    """O calendário do Santa Cruz é público: o .ics do jogo não exige login."""
     partida = get_object_or_404(Partida, pk=pk)
     return resposta_ics(ics_da_partida(partida), f"santa-cruz-{partida.adversario}")
 

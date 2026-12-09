@@ -416,6 +416,10 @@ class PerfilForm(forms.Form):
         label="Mostrar meu aniversário no consulado", required=False,
         help_text="No dia, os membros dos seus consulados veem só o seu nome (nunca a idade nem a data).",
     )
+    lembrete_bolao = forms.BooleanField(
+        label="Lembrar do meu palpite no Bolão Coral", required=False,
+        help_text="Um e-mail algumas horas antes do jogo, só quando falta o seu palpite.",
+    )
 
     @classmethod
     def para_usuario(cls, usuario, dados=None) -> "PerfilForm":
@@ -427,6 +431,7 @@ class PerfilForm(forms.Form):
             "cpf": usuario.cpf_formatado,
             "endereco": usuario.endereco,
             "mostrar_aniversario": usuario.mostrar_aniversario,
+            "lembrete_bolao": usuario.lembrete_bolao,
         })
 
     def clean_telefone(self) -> str:

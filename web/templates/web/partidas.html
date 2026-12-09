@@ -4,10 +4,18 @@
 
 {% block conteudo %}
 <div class="pagina pagina--estreita">
+  {% if user.is_admin %}
+  {# Só o admin cadastra, edita e exclui partidas (o serviço também recusa qualquer outro usuário). #}
+  <div class="secao secao--acao secao--titulo">
+    <h1 class="titulo-pagina">Partidas</h1>
+    <a class="botao botao--compacto" href="{% url 'web:admin-nova-partida' %}?de=partidas"><span class="icon">add</span>Nova partida</a>
+  </div>
+  {% else %}
   <h1 class="titulo-pagina">Partidas</h1>
+  {% endif %}
   <nav class="segmentos" aria-label="Período">
-    <a href="{% url 'web:partidas' %}" class="segmento{% if not anteriores %} ativo{% endif %}"><span class="icon">upcoming</span>Próximas</a>
     <a href="{% url 'web:partidas' %}?periodo=anteriores" class="segmento{% if anteriores %} ativo{% endif %}"><span class="icon">history</span>Anteriores</a>
+    <a href="{% url 'web:partidas' %}" class="segmento{% if not anteriores %} ativo{% endif %}"><span class="icon">upcoming</span>Próximas</a>
   </nav>
 
   {% for partida in partidas %}

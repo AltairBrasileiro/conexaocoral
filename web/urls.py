@@ -1,9 +1,11 @@
 """
 Rotas da interface web (templates Django + login por sessão).
 
-    /                                       mapa de consulados
+    /                                       início: landing (visitante), Meu consulado (membro) ou o mapa
+    mapa/                                   mapa de consulados
+    eventos/{id}/                           evento: página pública (visitante) ou o evento no consulado
     entrar/ | sair/                         login e logout
-    consulados/{id}/                        detalhes, equipe, próximo jogo e eventos
+    consulados/{id}/                        detalhes, equipe, próximo jogo e eventos (visitante: versão pública)
     eventos/{id}/confirmar/                 POST confirma presença
     partidas/                               calendário (?periodo=anteriores)
     partidas/{id}/agenda.ics | eventos/{id}/agenda.ics  "Adicionar à agenda" (arquivo .ics)
@@ -47,16 +49,18 @@ Rotas da interface web (templates Django + login por sessão).
 """
 from django.urls import path
 
-from web import views, views_admin, views_aliados, views_bolao
+from web import views, views_admin, views_aliados, views_bolao, views_inicio
 
 app_name = "web"
 
 urlpatterns = [
-    path("", views.inicio, name="consulados"),
+    path("", views_inicio.inicio, name="inicio"),
+    path("mapa/", views.consulados, name="consulados"),
     path("entrar/", views.EntrarView.as_view(), name="login"),
     path("sair/", views.SairView.as_view(), name="logout"),
     path("cadastro/", views.cadastro, name="cadastro"),
     path("consulados/<int:pk>/", views.consulado_detalhe, name="consulado"),
+    path("eventos/<int:pk>/", views_inicio.evento, name="evento"),
     path("eventos/<int:pk>/confirmar/", views.confirmar_presenca, name="confirmar-presenca"),
     path("partidas/", views.partidas, name="partidas"),
     path("partidas/<int:pk>/agenda.ics", views.partida_agenda, name="partida-agenda"),

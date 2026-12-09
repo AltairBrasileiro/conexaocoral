@@ -11,6 +11,7 @@ from core.models import (
     Evento,
     FotoConsulado,
     MembroConsulado,
+    LembreteBolao,
     PalpiteBolao,
     Partida,
     PremioBolao,
@@ -183,6 +184,12 @@ class PalpiteBolaoAdmin(admin.ModelAdmin):
     list_display = ("usuario", "bolao", "partida", "gols_santa_cruz", "gols_adversario", "atualizado_em")
     list_filter = ("bolao__consulado", "partida__campeonato")
     raw_id_fields = ("bolao", "usuario", "partida")
+
+
+@admin.register(LembreteBolao)
+class LembreteBolaoAdmin(admin.ModelAdmin):
+    list_display = ("usuario", "partida", "enviado_em")
+    raw_id_fields = ("usuario", "partida")
 
 
 @admin.register(PremioBolao)

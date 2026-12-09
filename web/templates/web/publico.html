@@ -1,0 +1,24 @@
+{% extends "web/base.html" %}
+{% comment %}
+  Casca das páginas públicas (consulado e evento abertos a visitantes): a mesma
+  barra preta das páginas logadas, com "Entrar" e "Criar conta" no lugar das abas.
+  Depois do login ou do cadastro, a pessoa volta para a página em que estava ("proximo").
+{% endcomment %}
+{% block corpo %}
+<header class="topo">
+  <div class="topo__barra">
+    <a class="marca" href="{% url 'web:inicio' %}">
+      {% include "web/_emblema.html" with tamanho=34 %}
+      <span>Conexão Coral</span>
+    </a>
+    <div class="topo__publico">
+      <a class="topo__entrar" href="{% url 'web:login' %}?next={{ proximo|urlencode }}">Entrar</a>
+      <a class="botao botao--compacto botao--claro" href="{% url 'web:cadastro' %}?next={{ proximo|urlencode }}">Criar conta</a>
+    </div>
+  </div>
+  <div class="faixa" aria-hidden="true"></div>
+</header>
+<main class="conteudo">
+  {% block conteudo %}{% endblock %}
+</main>
+{% endblock %}

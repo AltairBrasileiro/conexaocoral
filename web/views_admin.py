@@ -183,6 +183,12 @@ def partidas(request: HttpRequest) -> HttpResponse:
     ))
 
 
+def _voltar_das_partidas(request: HttpRequest) -> str:
+    """O admin cuida das partidas pela aba Partidas (?de=partidas) ou pelo Painel; volta para onde estava."""
+    origem = request.POST.get("de") or request.GET.get("de")
+    return reverse("web:partidas") if origem == "partidas" else reverse("web:admin-partidas")
+
+
 def _salvar_partida(request: HttpRequest, form: PartidaForm, partida: Partida | None) -> HttpResponse | None:
     """Grava pelo serviço; devolve o redirecionamento ou None (com o erro no formulário)."""
     servico = PartidaService()
@@ -195,7 +201,7 @@ def _salvar_partida(request: HttpRequest, form: PartidaForm, partida: Partida | 
         form.add_error(erro.campo if erro.campo in form.fields else None, erro.mensagem)
         return None
     messages.success(request, "Partida cadastrada no calendário." if partida is None else "Partida atualizada.")
-    return redirect("web:admin-partidas")
+    return redirect(_voltar_das_partidas(request))
 
 
 @login_required
@@ -206,7 +212,9 @@ def nova_partida(request: HttpRequest) -> HttpResponse:
         resposta = _salvar_partida(request, form, None)
         if resposta:
             return resposta
-    return render(request, "web/admin_partida_form.html", _contexto(request, "partidas", form=form))
+    return render(request, "web/admin_partida_form.html", _contexto(
+        request, "partidas", form=form, voltar_url=_voltar_das_partidas(request),
+    ))
 
 
 @login_required
@@ -218,7 +226,9 @@ def editar_partida(request: HttpRequest, pk: int) -> HttpResponse:
         resposta = _salvar_partida(request, form, partida)
         if resposta:
             return resposta
-    return render(request, "web/admin_partida_form.html", _contexto(request, "partidas", form=form, partida=partida))
+    return render(request, "web/admin_partida_form.html", _contexto(
+        request, "partidas", form=form, partida=partida, voltar_url=_voltar_das_partidas(request),
+    ))
 
 
 @login_required
@@ -227,4 +237,4 @@ def excluir_partida(request: HttpRequest, pk: int) -> HttpResponse:
     _exigir_admin(request.user)
     partida = get_object_or_404(Partida, pk=pk)
     _executar(request, lambda: PartidaService().excluir_partida(request.user, partida), "Partida excluída do calendário.")
-    return redirect("web:admin-partidas")
+    return redirect(_voltar_das_partidas(request))

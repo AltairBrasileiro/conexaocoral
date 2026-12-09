@@ -3,6 +3,7 @@
 {% block senha %}
 <form method="post" class="login__form" novalidate>
   {% csrf_token %}
+    {% if proximo %}<input type="hidden" name="next" value="{{ proximo }}">{% endif %}
   <h2>Criar conta</h2>
   <p class="apoio">Cadastre-se para encontrar consulados, confirmar presença nos eventos e pegar carona com a torcida.</p>
   {% if form.non_field_errors %}<div class="alerta">{% for erro in form.non_field_errors %}<p>{{ erro }}</p>{% endfor %}</div>{% endif %}
@@ -14,6 +15,6 @@
   {% include "web/_campo_senha.html" with campo=form.senha %}
   {% include "web/_campo_senha.html" with campo=form.confirmacao %}
   <button type="submit" class="botao">Criar conta</button>
-  <p class="login__link">Já tem conta? <a href="{% url 'web:login' %}">Entrar</a></p>
+  <p class="login__link">Já tem conta? <a href="{% url 'web:login' %}{% if proximo %}?next={{ proximo|urlencode }}{% endif %}">Entrar</a></p>
 </form>
 {% endblock %}
