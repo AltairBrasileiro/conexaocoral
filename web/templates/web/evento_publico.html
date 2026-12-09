@@ -1,0 +1,67 @@
+{% extends "web/publico.html" %}
+{% load coral %}
+{% block titulo %}{{ evento.titulo }} · {{ consulado.nome }} · Conexão Coral{% endblock %}
+{% comment %}
+  Página pública do evento aberto a todos (o link que circula no WhatsApp).
+  Quem já tem conta é levado direto ao evento na página do consulado.
+{% endcomment %}
+
+{% block conteudo %}
+<div class="pagina pagina--estreita">
+  <a class="voltar" href="{% url 'web:consulado' consulado.pk %}"><span class="icon">arrow_back</span>{{ consulado.nome }}</a>
+
+  <article class="card evento-publico">
+    {% if fotos %}
+    <div class="evento__imagem galeria galeria--evento" data-galeria>
+      <div class="galeria__trilho" data-trilho>
+        {% for foto in fotos %}
+        <figure class="galeria__foto">
+          <img class="galeria__fundo" src="{{ foto.imagem.url }}" alt="" aria-hidden="true" loading="lazy">
+          <img class="galeria__img" src="{{ foto.imagem.url }}" alt="Foto {{ forloop.counter }} do evento {{ evento.titulo }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}">
+        </figure>
+        {% endfor %}
+      </div>
+      {% if fotos|length > 1 %}
+      <button type="button" class="galeria__seta galeria__seta--esq" data-ir="-1" aria-label="Foto anterior"><span class="icon">chevron_left</span></button>
+      <button type="button" class="galeria__seta galeria__seta--dir" data-ir="1" aria-label="Próxima foto"><span class="icon">chevron_right</span></button>
+      <div class="galeria__pontos" data-pontos>{% for foto in fotos %}<span{% if forloop.first %} class="ativo"{% endif %}></span>{% endfor %}</div>
+      {% endif %}
+    </div>
+    {% endif %}
+    <div class="evento-publico__corpo">
+      <div class="evento-publico__titulo">
+        {% include "web/_data_bloco.html" with data=evento.data_hora_inicio %}
+        <div>
+          <h1 class="titulo-pagina">{{ evento.titulo }}</h1>
+          <p class="apoio">{{ evento.data_hora_inicio|dia_hora }} até {{ evento.data_hora_fim|hora }}</p>
+        </div>
+      </div>
+      <p class="info"><span class="icon icon--vermelho">groups</span><span><strong>{{ consulado.nome }}</strong></span></p>
+      <p class="info"><span class="icon icon--vermelho">location_on</span><span>{{ consulado.endereco }}</span></p>
+      {% if evento.descricao %}<p class="texto">{{ evento.descricao|linebreaksbr }}</p>{% endif %}
+      <div class="pills evento-publico__pills">
+        {% if evento.limite_vagas %}
+          <span class="pill"><span class="icon">group</span>{{ evento.total_confirmados }} de {{ evento.limite_vagas }} vagas</span>
+        {% else %}
+          <span class="pill"><span class="icon">group</span>{{ evento.total_confirmados }} confirmado{{ evento.total_confirmados|pluralize }}</span>
+        {% endif %}
+        <span class="pill"><span class="icon">public</span>Aberto a todos os torcedores</span>
+        {% if evento.data_hora_fim < agora %}<span class="pill pill--preto">Encerrado</span>{% endif %}
+      </div>
+      {% if evento.data_hora_fim > agora %}
+      <div class="evento__extras">
+        <a class="botao-texto" href="{% url 'web:evento-agenda' evento.pk %}" download><span class="icon">calendar_add_on</span>Adicionar à agenda</a>
+        <a class="botao-texto" href="{{ consulado.link_como_chegar }}" target="_blank" rel="noopener"><span class="icon">directions</span>Como chegar</a>
+        <a class="botao-texto" href="{{ evento|whatsapp_evento }}" target="_blank" rel="noopener"><span class="icon">share</span>Compartilhar no WhatsApp</a>
+      </div>
+      {% endif %}
+    </div>
+  </article>
+
+  {% if evento.data_hora_fim > agora %}
+  {% include "web/_convite_publico.html" with titulo="Confirme a sua presença" texto="Crie a sua conta grátis (ou entre) para confirmar presença. Depois você volta direto para este evento." %}
+  {% else %}
+  {% include "web/_convite_publico.html" with titulo="Não perca o próximo encontro" texto="Crie a sua conta grátis para acompanhar os eventos do consulado e da Nação Coral." %}
+  {% endif %}
+</div>
+{% endblock %}

@@ -8,11 +8,16 @@
 {% block corpo %}
 <header class="topo">
   <div class="topo__barra">
-    <a class="marca" href="{% url 'web:consulados' %}">
+    <a class="marca" href="{% url 'web:inicio' %}">
       {% include "web/_emblema.html" with tamanho=34 %}
       <span>Conexão Coral</span>
     </a>
     <nav class="abas" aria-label="Navegação principal">
+      {% if tem_inicio %}
+      <a class="aba{% if aba == 'inicio' %} ativa{% endif %}" href="{% url 'web:inicio' %}"{% if aba == 'inicio' %} aria-current="page"{% endif %}>
+        <span class="icon">home</span><span>Início</span>
+      </a>
+      {% endif %}
       <a class="aba{% if aba == 'consulados' %} ativa{% endif %}" href="{% url 'web:consulados' %}"{% if aba == 'consulados' %} aria-current="page"{% endif %}>
         <span class="icon">map</span><span>Consulados</span>
       </a>

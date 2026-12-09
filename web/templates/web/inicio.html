@@ -1,0 +1,132 @@
+{% extends "web/app.html" %}
+{% load coral %}
+{% block titulo %}Início · Conexão Coral{% endblock %}
+{% comment %}
+  "Meu consulado": a página inicial de quem participa de algum consulado.
+  O dia a dia num só lugar (próximo jogo, palpite, eventos, caronas e
+  aniversariantes); o mapa continua a um toque, na aba Consulados.
+{% endcomment %}
+
+{% block conteudo %}
+<div class="pagina pagina--estreita">
+  <h1 class="titulo-pagina">Olá, {{ user.get_short_name }}!</h1>
+  <p class="apoio">{% if consulados|length == 1 %}O que está rolando no {{ consulados.0.nome }}.{% else %}O que está rolando nos seus consulados.{% endif %}</p>
+
+  {# Aviso com prazo: no topo, acima de tudo; some assim que o palpite é dado. #}
+  {% if falta_palpite_em %}
+  <a class="card alerta-palpite" href="{% url 'web:consulado' falta_palpite_em.pk %}#bolao">
+    <span class="icon">sports_score</span>
+    <span><strong>Falta o seu palpite!</strong> {{ partida|confronto }} · os palpites fecham {{ partida.data_hora|dia_hora_curto }}.</span>
+    <span class="icon" aria-hidden="true">chevron_right</span>
+  </a>
+  {% endif %}
+
+  <div class="secao secao--acao">
+    <h2>{% if consulados|length == 1 %}Meu consulado{% else %}Meus consulados{% endif %}</h2>
+    <a class="botao-texto" href="{% url 'web:consulados' %}"><span class="icon">map</span>Ver o mapa</a>
+  </div>
+  <div class="card">
+    <ul class="inicio-lista">
+      {% for c in consulados %}
+      <li>
+        <a href="{% url 'web:consulado' c.pk %}">
+          {% if c.icone_url %}<img class="inicio-lista__icone" src="{{ c.icone_url }}" alt="">{% else %}<span class="icon inicio-lista__icone inicio-lista__icone--vazio">groups</span>{% endif %}
+          <span class="inicio-lista__texto">
+            <strong>{{ c.nome }}</strong>
+            <small>{{ c.total_membros|membros }}{% if c.responsavel_id == user.id %} · você é o embaixador{% endif %}</small>
+          </span>
+          <span class="icon" aria-hidden="true">chevron_right</span>
+        </a>
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+
+  <h2 class="secao">Próximo jogo do Santa Cruz</h2>
+  {% if partida %}
+    {% include "web/_proximo_jogo.html" %}
+    {% if boloes %}
+    <section class="card inicio-bolao" aria-label="Seus palpites no Bolão Coral">
+      <p class="bolao__rotulo"><span class="icon">edit_note</span>Bolão Coral</p>
+      <ul class="inicio-lista">
+        {% for b in boloes %}
+        <li>
+          <a href="{% url 'web:consulado' b.consulado.pk %}#bolao">
+            <span class="inicio-lista__texto">
+              <strong>{{ b.consulado.nome }}</strong>
+              {% if b.palpite %}
+                <small>Seu palpite: Santa Cruz {{ b.palpite.gols_santa_cruz }} x {{ b.palpite.gols_adversario }} {{ partida.adversario }}</small>
+              {% elif palpites_abertos %}
+                <small class="inicio-lista__alerta">Falta o seu palpite</small>
+              {% else %}
+                <small>Palpites fechados: o jogo já começou</small>
+              {% endif %}
+            </span>
+            {% if b.palpite %}
+              <span class="pill"><span class="icon">check</span>{% if palpites_abertos %}Mudar{% else %}Feito{% endif %}</span>
+            {% elif palpites_abertos %}
+              <span class="pill pill--vermelho">Palpitar</span>
+            {% endif %}
+          </a>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+    {% endif %}
+  {% else %}
+    <div class="card linha"><span class="icon">event_busy</span>Nenhum jogo agendado.</div>
+  {% endif %}
+
+  {% if aniversariantes %}
+  <h2 class="secao">Aniversariantes de hoje</h2>
+  <div class="card linha inicio-niver">
+    <span class="icon">cake</span>
+    <span>
+      {% for a in aniversariantes %}<strong>{{ a.nome }}</strong> <small class="apoio">({{ a.consulado.nome }})</small>{% if not forloop.last %}{% if forloop.revcounter == 2 %} e {% else %}, {% endif %}{% endif %}{% endfor %}
+      {% if aniversariantes|length == 1 %}faz{% else %}fazem{% endif %} aniversário hoje. Deixe os parabéns no grupo! 🎂
+    </span>
+  </div>
+  {% endif %}
+
+  <h2 class="secao">Próximos eventos <span class="pill">{{ eventos|length }}</span></h2>
+  {% for evento in eventos %}
+    <a class="card evento evento--link" href="{% url 'web:consulado' evento.consulado_id %}#evento-{{ evento.pk }}">
+      {% include "web/_data_bloco.html" with data=evento.data_hora_inicio %}
+      <div class="evento__corpo">
+        <h3>{{ evento.titulo }}</h3>
+        <p class="apoio">{{ evento.data_hora_inicio|dia_hora }}{% if consulados|length > 1 %} · {{ evento.consulado.nome }}{% endif %}</p>
+        <div class="pills">
+          {% if evento.confirmado %}<span class="pill pill--vermelho"><span class="icon">check</span>Presença confirmada</span>
+          {% elif evento.limite_vagas %}<span class="pill"><span class="icon">group</span>{{ evento.total_confirmados }} de {{ evento.limite_vagas }} vagas</span>
+          {% else %}<span class="pill"><span class="icon">group</span>{{ evento.total_confirmados }} confirmado{{ evento.total_confirmados|pluralize }}</span>{% endif %}
+          {% if evento.exclusivo_membros %}<span class="pill pill--preto"><span class="icon">lock</span>Exclusivo para membros</span>{% endif %}
+        </div>
+      </div>
+      <span class="icon evento__seta" aria-hidden="true">chevron_right</span>
+    </a>
+  {% empty %}
+    <div class="card linha"><span class="icon">celebration</span>Nenhum encontro programado nos seus consulados.</div>
+  {% endfor %}
+
+  {% if caronas %}
+  <h2 class="secao">Carona Coral <span class="pill">{{ caronas|length }}</span></h2>
+  {% for c in caronas %}
+    <a class="card evento evento--link" href="{% url 'web:consulado' c.consulado_id %}#carona-{{ c.pk }}">
+      {% include "web/_data_bloco.html" with data=c.data_hora_encontro %}
+      <div class="evento__corpo">
+        <h3>Carona de {{ c.motorista.nome }}</h3>
+        <p class="apoio">{{ c.data_hora_encontro|dia_hora }}{% if consulados|length > 1 %} · {{ c.consulado.nome }}{% endif %}</p>
+        <div class="pills">
+          {% if c.reservado %}<span class="pill pill--vermelho"><span class="icon">check</span>Vaga reservada</span>
+          {% elif c.motorista_id == user.id %}<span class="pill"><span class="icon">directions_car</span>Você oferece</span>
+          {% endif %}
+          <span class="pill"><span class="icon">airline_seat_recline_normal</span>{{ c.total_reservas }} de {{ c.vagas }} vagas</span>
+        </div>
+      </div>
+      <span class="icon evento__seta" aria-hidden="true">chevron_right</span>
+    </a>
+  {% endfor %}
+  {% endif %}
+
+</div>
+{% endblock %}

@@ -137,7 +137,7 @@ AUTH_USER_MODEL = "core.Usuario"
 
 # Interface web (app "web"): login por sessão, separado do JWT da API.
 LOGIN_URL = "web:login"
-LOGIN_REDIRECT_URL = "web:consulados"
+LOGIN_REDIRECT_URL = "web:inicio"
 LOGOUT_REDIRECT_URL = "web:login"
 
 AUTH_PASSWORD_VALIDATORS = [

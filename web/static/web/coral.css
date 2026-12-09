@@ -1792,3 +1792,52 @@ body:not(.pagina-mapa) .conteudo::after { content: ""; display: block; height: 6
 .partida__agenda { margin-top: 8px; font-size: 13px; }
 .jogo__agenda { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--branco); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
 .jogo__agenda .icon { font-size: 18px; }
+
+/* ---------------------------------------------------- Início (Meu consulado) */
+.alerta-palpite { display: flex; align-items: center; gap: 12px; margin-top: 16px; padding: 14px 16px; border-color: var(--vermelho); background: #FDECEE; color: var(--preto); text-decoration: none; }
+.alerta-palpite > .icon:first-child { color: var(--vermelho); font-size: 28px; }
+.alerta-palpite > span:nth-child(2) { flex: 1; min-width: 0; }
+.alerta-palpite > .icon:last-child { color: var(--vermelho); }
+.inicio-bolao { margin-top: 12px; padding: 14px 14px 4px; }
+.inicio-bolao .bolao__rotulo { margin-bottom: 4px; }
+.inicio-lista { margin: 0; padding: 0; list-style: none; }
+.inicio-lista li + li { border-top: 1px solid var(--cinza-borda); }
+.card > .inicio-lista > li > a { padding-left: 16px; padding-right: 12px; }
+.inicio-lista a { display: flex; align-items: center; gap: 12px; padding: 12px 0; color: inherit; text-decoration: none; }
+.inicio-lista a > .icon:last-child { color: var(--cinza-texto); }
+.inicio-lista__texto { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.inicio-lista__texto strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inicio-lista__texto small { color: var(--cinza-texto); font-size: 13px; }
+.inicio-lista__texto .inicio-lista__alerta { color: var(--vermelho); font-weight: 800; }
+.inicio-lista__icone { flex: none; width: 40px; height: 40px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 1.5px var(--cinza-borda); }
+.inicio-lista__icone--vazio { display: inline-flex; align-items: center; justify-content: center; background: var(--fundo); color: var(--cinza-texto); font-size: 22px; }
+.inicio-niver > .icon { color: var(--vermelho); }
+.evento--link { align-items: center; color: inherit; text-decoration: none; }
+.evento--link:hover { border-color: var(--preto); }
+.evento__seta { flex: none; color: var(--cinza-texto); }
+
+/* ------------------------------------------- Páginas públicas (visitante) */
+.topo__publico { display: flex; align-items: center; gap: 6px; }
+.topo__entrar { padding: 8px 12px; border-radius: 40px; color: var(--branco); font-weight: 700; text-decoration: none; }
+.topo__entrar:hover { background: rgba(255, 255, 255, .12); }
+/* Sobre o preto, o botão é branco com texto vermelho: o vermelho nunca encosta no preto. */
+.botao--claro { background: var(--branco); border-color: var(--branco); color: var(--vermelho); font-weight: 800; }
+.botao--claro:hover { background: var(--fundo); border-color: var(--fundo); }
+.convite { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 14px; margin-top: 16px; padding: 16px; }
+.convite__icone { color: var(--vermelho); font-size: 32px; }
+.convite__texto { flex: 1; min-width: 220px; }
+.convite__texto p { margin-top: 2px; font-size: 14px; }
+.convite__acoes { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; }
+.convite__acoes .botao { flex: 1; }
+.evento-publico { overflow: hidden; }
+.evento-publico .evento__imagem { width: 100%; margin: 0; }
+.evento-publico__corpo { padding: 16px; }
+.evento-publico__titulo { display: flex; align-items: flex-start; gap: 14px; }
+.evento-publico__pills { margin-top: 14px; }
+
+/* Partidas: ações do admin no card (só ele cadastra, edita e exclui). */
+.partida__admin { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--cinza-borda); }
+.partida__admin form { margin: 0; }
+.partida__admin .botao-texto { font-size: 13px; }
+.botao-texto--perigo { color: var(--cinza-texto); }
+.botao-texto--perigo:hover { color: var(--vermelho); }

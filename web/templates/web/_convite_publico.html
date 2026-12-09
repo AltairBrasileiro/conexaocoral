@@ -1,0 +1,14 @@
+{% comment %}
+  Convite do visitante para participar. Parâmetros: titulo, texto, proximo.
+{% endcomment %}
+<section class="card convite" aria-label="Participar da Conexão Coral">
+  <span class="icon convite__icone">group_add</span>
+  <div class="convite__texto">
+    <strong>{{ titulo }}</strong>
+    <p class="apoio">{{ texto }}</p>
+  </div>
+  <div class="convite__acoes">
+    <a class="botao botao--compacto" href="{% url 'web:cadastro' %}?next={{ proximo|urlencode }}"><span class="icon">person_add</span>Criar conta grátis</a>
+    <a class="botao botao--contorno botao--compacto" href="{% url 'web:login' %}?next={{ proximo|urlencode }}">Já tenho conta</a>
+  </div>
+</section>

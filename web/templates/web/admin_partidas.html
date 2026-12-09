@@ -12,8 +12,8 @@
     <a class="botao botao--compacto" href="{% url 'web:admin-nova-partida' %}"><span class="icon">add</span>Nova partida</a>
   </div>
   <nav class="chips" aria-label="Período">
-    <a class="chip{% if not anteriores %} chip--ativo{% endif %}" href="{% url 'web:admin-partidas' %}"><span class="icon">upcoming</span>Próximas</a>
     <a class="chip{% if anteriores %} chip--ativo{% endif %}" href="{% url 'web:admin-partidas' %}?periodo=anteriores"><span class="icon">history</span>Anteriores</a>
+    <a class="chip{% if not anteriores %} chip--ativo{% endif %}" href="{% url 'web:admin-partidas' %}"><span class="icon">upcoming</span>Próximas</a>
   </nav>
 
   {% if partidas %}

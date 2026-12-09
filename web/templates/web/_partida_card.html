@@ -13,5 +13,14 @@
     {% if partida.data_hora > agora %}
     <a class="botao-texto partida__agenda" href="{% url 'web:partida-agenda' partida.pk %}" download><span class="icon">calendar_add_on</span>Adicionar à agenda</a>
     {% endif %}
+    {% if user.is_admin %}
+    <div class="partida__admin">
+      <a class="botao-texto" href="{% url 'web:admin-editar-partida' partida.pk %}?de=partidas"><span class="icon">edit</span>{% if partida.data_hora <= agora and not partida.tem_placar %}Lançar placar final{% else %}Editar{% endif %}</a>
+      <form method="post" action="{% url 'web:admin-excluir-partida' partida.pk %}" data-confirmar="Excluir a partida {{ partida|confronto }} do calendário?">
+        {% csrf_token %}<input type="hidden" name="de" value="partidas">
+        <button type="submit" class="botao-texto botao-texto--perigo"><span class="icon">delete</span>Excluir</button>
+      </form>
+    </div>
+    {% endif %}
   </div>
 </article>

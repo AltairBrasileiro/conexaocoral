@@ -2,11 +2,12 @@
 Tags Open Graph: a prévia (título, texto e imagem) que o WhatsApp e as redes
 mostram quando alguém compartilha um link da Conexão Coral.
 
-As páginas internas exigem login, então o robô do WhatsApp cai na tela de
-login com ``?next=/consulados/5/``. Para a prévia não ser genérica, a tela de
-login monta as tags do consulado de destino. Só vão na prévia dados que o
-consulado já divulga (nome, descrição e foto de capa), e só de consulados
-aprovados: nada de membros, endereço ou grupo do WhatsApp.
+As páginas do consulado e dos eventos abertos a todos têm versão pública, com a
+prévia própria. As demais exigem login, então o robô do WhatsApp cai na tela de
+login com ``?next=/consulados/5/bolao/``: a tela de login monta as tags do
+consulado de destino. Só vão na prévia dados que o consulado já divulga (nome,
+descrição, data e fotos), e só de consulados aprovados: nada de membros ou
+grupo do WhatsApp.
 """
 from __future__ import annotations
 
@@ -15,7 +16,7 @@ from django.templatetags.static import static
 from django.urls import Resolver404, resolve
 from django.utils.text import Truncator
 
-from core.models import Consulado, StatusAprovacao
+from core.models import Consulado, Evento, StatusAprovacao
 
 TITULO_PADRAO = "Conexão Coral · A Nação Tricolor conectada"
 DESCRICAO_PADRAO = (
@@ -51,6 +52,27 @@ def do_consulado(request: HttpRequest, consulado: Consulado, prefixo: str = "", 
         "descricao": descricao,
         "imagem": _absoluta(request, fotos[0].src) if fotos and fotos[0].src else padrao(request)["imagem"],
         "url": request.build_absolute_uri(caminho or request.path),
+    }
+
+
+def do_evento(request: HttpRequest, evento: Evento) -> dict[str, str]:
+    """Prévia do evento aberto a todos: título, data, consulado e a foto do evento (ou a capa do consulado)."""
+    from web.templatetags.coral import dia_hora
+
+    resumo = " ".join((evento.descricao or "").split())
+    descricao = f"{dia_hora(evento.data_hora_inicio)} · {evento.consulado.nome}"
+    if resumo:
+        descricao = Truncator(f"{descricao}. {resumo}").chars(200)
+    foto = evento.fotos.first()
+    if foto:
+        imagem = _absoluta(request, foto.imagem.url)
+    else:
+        imagem = do_consulado(request, evento.consulado)["imagem"]
+    return {
+        "titulo": f"{evento.titulo} · {evento.consulado.nome}",
+        "descricao": descricao,
+        "imagem": imagem,
+        "url": request.build_absolute_uri(request.path),
     }
 
 

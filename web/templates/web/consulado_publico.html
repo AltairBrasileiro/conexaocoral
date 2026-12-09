@@ -1,0 +1,60 @@
+{% extends "web/publico.html" %}
+{% load coral %}
+{% block titulo %}{{ consulado.nome }} · Conexão Coral{% endblock %}
+{% comment %}
+  Versão pública da página do consulado: só o que o consulado já divulga.
+  Membros, grupo do WhatsApp, caronas, bolão e eventos exclusivos ficam para quem entra.
+{% endcomment %}
+
+{% block conteudo %}
+{% include "web/_capa_consulado.html" %}
+
+<div class="pagina pagina--estreita">
+  <article class="card card--padding">
+    <div class="pills">
+      <span class="pill"><span class="icon">verified</span>Consulado oficial</span>
+      <span class="pill"><span class="icon">groups</span>{{ consulado.total_membros|membros }}</span>
+    </div>
+    <p class="info"><span class="icon icon--vermelho">location_on</span><strong>{{ consulado.endereco }}</strong></p>
+    {% if consulado.descricao %}<p class="texto">{{ consulado.descricao|linebreaksbr }}</p>{% endif %}
+  </article>
+
+  <div class="acoes">
+    <div class="acoes__rota">
+      <a class="botao botao--contorno" href="{{ consulado.link_como_chegar }}" target="_blank" rel="noopener"><span class="icon">directions</span>Como chegar</a>
+      <a class="botao botao--contorno" href="{{ consulado.link_waze }}" target="_blank" rel="noopener"><span class="icon">navigation</span>Waze</a>
+    </div>
+  </div>
+
+  {% include "web/_convite_publico.html" with titulo="Faça parte do "|add:consulado.nome texto="Crie a sua conta grátis e peça para entrar no consulado. Membros entram no grupo do WhatsApp, confirmam presença nos eventos, combinam carona e disputam o Bolão Coral." %}
+
+  <h2 class="secao">Próximo jogo do Santa Cruz</h2>
+  {% if partida %}
+    {% include "web/_proximo_jogo.html" %}
+  {% else %}
+    <div class="card linha"><span class="icon">event_busy</span>Nenhum jogo agendado.</div>
+  {% endif %}
+
+  <h2 class="secao">Próximos eventos <span class="pill">{{ eventos|length }}</span></h2>
+  {% for evento in eventos %}
+    <a class="card evento evento--link" href="{% url 'web:evento' evento.pk %}">
+      {% include "web/_data_bloco.html" with data=evento.data_hora_inicio %}
+      <div class="evento__corpo">
+        <h3>{{ evento.titulo }}</h3>
+        <p class="apoio">{{ evento.data_hora_inicio|dia_hora }} até {{ evento.data_hora_fim|hora }}</p>
+        <div class="pills">
+          {% if evento.limite_vagas %}
+            <span class="pill"><span class="icon">group</span>{{ evento.total_confirmados }} de {{ evento.limite_vagas }} vagas</span>
+          {% else %}
+            <span class="pill"><span class="icon">group</span>{{ evento.total_confirmados }} confirmado{{ evento.total_confirmados|pluralize }}</span>
+          {% endif %}
+          <span class="pill"><span class="icon">public</span>Aberto a todos os torcedores</span>
+        </div>
+      </div>
+      <span class="icon evento__seta" aria-hidden="true">chevron_right</span>
+    </a>
+  {% empty %}
+    <div class="card linha"><span class="icon">celebration</span>Nenhum encontro aberto ao público programado.</div>
+  {% endfor %}
+</div>
+{% endblock %}

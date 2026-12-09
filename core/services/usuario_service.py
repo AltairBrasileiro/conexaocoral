@@ -107,6 +107,7 @@ class UsuarioService:
         cpf: str | None = "",
         endereco: str = "",
         mostrar_aniversario: bool | None = None,
+        lembrete_bolao: bool | None = None,
     ) -> Usuario:
         nome = (nome or "").strip()
         if not nome:
@@ -129,6 +130,7 @@ class UsuarioService:
             cpf=cpf,
             endereco=(endereco or "").strip(),
             **({} if mostrar_aniversario is None else {"mostrar_aniversario": bool(mostrar_aniversario)}),
+            **({} if lembrete_bolao is None else {"lembrete_bolao": bool(lembrete_bolao)}),
         )
 
     # ----------------------------------------------------------------- foto

@@ -179,4 +179,4 @@ class CoracaoDoApoieTests(TestCase):
 
     def test_visitante_nao_ve_o_coracao(self):
         self.client.logout()
-        self.assertNotContains(self.client.get(reverse("web:consulados")), "data-coracao-apoio")
+        self.assertNotContains(self.client.get(reverse("web:inicio")), "data-coracao-apoio")

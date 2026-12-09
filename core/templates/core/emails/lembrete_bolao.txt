@@ -1,0 +1,12 @@
+{% autoescape off %}Olá, {{ primeiro_nome }}!
+
+Falta o seu palpite no Bolão Coral para {{ confronto }} ({{ campeonato }}), que começa {{ quando }}. ⚫⚪🔴
+
+Os palpites fecham quando a bola rolar. Placar exato vale 3 pontos; acertar só o resultado vale 1.
+{% for c in consulados %}
+Bolão do {{ c.nome }}: {{ c.link }}{% endfor %}
+
+--
+Conexão Coral · Feito por torcedores, para torcedores.
+Você recebe este lembrete porque participa do Bolão Coral. Para não receber mais, desmarque o lembrete em Minha conta: {{ link_conta }}
+{% endautoescape %}

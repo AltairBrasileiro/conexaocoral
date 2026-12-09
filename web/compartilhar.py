@@ -2,8 +2,8 @@
 Compartilhar no WhatsApp com a mensagem pronta (o mesmo padrão do Bolão e dos aniversários).
 
 O link ``wa.me/?text=`` abre o WhatsApp para a pessoa escolher o grupo e enviar.
-A mensagem termina com o link da página do consulado, que mostra a prévia do
-Conexão Coral (tags Open Graph).
+A mensagem termina com o link da página pública do evento (ou do consulado, para
+eventos exclusivos e caronas), que mostra a prévia (tags Open Graph).
 """
 from __future__ import annotations
 
@@ -17,6 +17,13 @@ from core.models import Carona, Evento
 
 def _link_do_consulado(consulado_id: int) -> str:
     return settings.SITE_URL.rstrip("/") + reverse("web:consulado", args=[consulado_id])
+
+
+def _link_do_evento(evento: Evento) -> str:
+    """Evento aberto a todos: a página pública dele; exclusivo: a página do consulado (pede login)."""
+    if evento.exclusivo_membros:
+        return _link_do_consulado(evento.consulado_id)
+    return settings.SITE_URL.rstrip("/") + reverse("web:evento", args=[evento.pk])
 
 
 def _whatsapp(linhas: list[str]) -> str:
@@ -35,7 +42,7 @@ def mensagem_evento(evento: Evento) -> list[str]:
         linhas.append(f"👥 Vagas limitadas: {evento.limite_vagas}")
     if evento.exclusivo_membros:
         linhas.append("🔒 Exclusivo para os membros do consulado")
-    linhas += ["", "Confirme a sua presença na Conexão Coral! ⚫⚪🔴", _link_do_consulado(evento.consulado_id)]
+    linhas += ["", "Confirme a sua presença na Conexão Coral! ⚫⚪🔴", _link_do_evento(evento)]
     return linhas
 
 
