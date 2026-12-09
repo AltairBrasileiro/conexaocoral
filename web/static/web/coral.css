@@ -1783,3 +1783,12 @@ body:not(.pagina-mapa) .conteudo::after { content: ""; display: block; height: 6
 .placar-final { margin: 16px 0 0; padding: 12px 14px 4px; border: 1.5px dashed var(--cinza-borda); border-radius: var(--raio); }
 .placar-final legend { display: flex; align-items: center; gap: 6px; padding: 0 6px; font-weight: 800; }
 .placar-final legend small { color: var(--cinza-texto); font-weight: 500; }
+
+/* ---------------------------------------------- Como chegar, agenda e compartilhar */
+.acoes__rota { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; }
+.folha__rota { align-self: center; }
+.evento__extras { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--cinza-borda); }
+.evento__extras .botao-texto { font-size: 13px; }
+.partida__agenda { margin-top: 8px; font-size: 13px; }
+.jogo__agenda { display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; color: var(--branco); font-size: 14px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.jogo__agenda .icon { font-size: 18px; }

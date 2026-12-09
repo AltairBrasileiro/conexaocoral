@@ -10,4 +10,5 @@
     <span><span class="icon">event</span>{{ partida.data_hora|dia_hora }}</span>
     {% if partida.canal_transmissao %}<span><span class="icon">live_tv</span>{{ partida.canal_transmissao }}</span>{% endif %}
   </div>
+  <a class="jogo__agenda" href="{% url 'web:partida-agenda' partida.pk %}" download><span class="icon">calendar_add_on</span>Adicionar à agenda</a>
 </article>

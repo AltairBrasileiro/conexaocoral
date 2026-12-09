@@ -66,6 +66,15 @@ class Consulado(AprovavelModel):
         """Endereço do ícone do pino: o arquivo enviado tem prioridade sobre o link antigo."""
         return self.logo.url if self.logo else self.logo_url
 
+    @property
+    def link_como_chegar(self) -> str:
+        """Rota até o consulado no Google Maps (no celular, abre o app de mapas)."""
+        return f"https://www.google.com/maps/dir/?api=1&destination={self.latitude},{self.longitude}"
+
+    @property
+    def link_waze(self) -> str:
+        return f"https://waze.com/ul?ll={self.latitude},{self.longitude}&navigate=yes"
+
 
 class MembroConsulado(models.Model):
     """Tabela associativa: um usuário filiado a um consulado."""
