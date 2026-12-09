@@ -5,6 +5,7 @@ Todos os models são reexportados aqui para que o Django os descubra
 (``core.models``) e para permitir ``from core.models import Consulado``.
 """
 from core.models.aliado import Aliado
+from core.models.bolao import BolaoConsulado, PalpiteBolao, PremioBolao
 from core.models.carona import Carona, ReservaCarona
 from core.models.choices import CategoriaAliado, MandoCampo, StatusAprovacao, TipoUsuario
 from core.models.consulado import Consulado, FotoConsulado, MembroConsulado, SolicitacaoMembro
@@ -24,7 +25,10 @@ __all__ = [
     "FotoEvento",
     "MandoCampo",
     "MembroConsulado",
+    "BolaoConsulado",
+    "PalpiteBolao",
     "Partida",
+    "PremioBolao",
     "PresencaEvento",
     "Reporte",
     "ReservaCarona",

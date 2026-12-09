@@ -46,7 +46,7 @@ Rotas da interface web (templates Django + login por sessão).
 """
 from django.urls import path
 
-from web import views, views_admin, views_aliados
+from web import views, views_admin, views_aliados, views_bolao
 
 app_name = "web"
 
@@ -116,6 +116,12 @@ urlpatterns = [
     path("aliados/novo/", views_aliados.novo_negocio, name="novo-negocio"),
     path("aliados/<int:pk>/editar/", views_aliados.editar_negocio, name="editar-negocio"),
     path("aliados/<int:pk>/excluir/", views_aliados.excluir_negocio, name="excluir-negocio"),
+    # Bolão Coral (membros do consulado)
+    path("consulados/<int:pk>/bolao/", views_bolao.ranking, name="bolao"),
+    path("consulados/<int:pk>/bolao/criar/", views_bolao.criar, name="bolao-criar"),
+    path("consulados/<int:pk>/bolao/palpite/<int:partida_pk>/", views_bolao.palpitar, name="bolao-palpite"),
+    path("consulados/<int:pk>/bolao/premio/", views_bolao.premio, name="bolao-premio"),
+    path("consulados/<int:pk>/bolao/pdf/", views_bolao.pdf, name="bolao-pdf"),
     # Administração
     path("painel/negocios/", views_admin.negocios, name="admin-negocios"),
     path("painel/negocios/<int:pk>/moderar/", views_admin.moderar_negocio, name="admin-moderar-negocio"),

@@ -38,7 +38,7 @@ from core.repositories import (
     MembroConsuladoRepository, ReservaCaronaRepository, SolicitacaoMembroRepository,
 )
 from core.services import (
-    AniversarioService, CaronaService, ConsuladoService, EventoService, ReporteService, UsuarioService,
+    AniversarioService, BolaoService, CaronaService, ConsuladoService, EventoService, ReporteService, UsuarioService,
 )
 from web.forms import (
     CARGOS, OUTRO_CARGO, CadastroForm, CargoForm, CaronaForm, ConsuladoForm, EntrarForm, EsqueciSenhaForm, EventoForm,
@@ -382,6 +382,7 @@ def consulado_detalhe(request: HttpRequest, pk: int) -> HttpResponse:
         **AniversarioService().contexto_do_consulado(request.user, consulado),
         **_membros_com_foto(request.user, consulado),
         **AniversarioService().aniversariantes_do_mes(request.user, consulado),
+        **BolaoService().contexto_consulado(request.user, consulado, partida),
         "agora": timezone.now(),
     })
 

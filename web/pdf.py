@@ -1,4 +1,4 @@
-"""Listas em PDF (ReportLab): presença em evento e passageiros da Carona Coral."""
+"""Listas em PDF (ReportLab): presença em evento, passageiros da Carona Coral e ranking do Bolão Coral."""
 from __future__ import annotations
 
 import io
@@ -13,7 +13,7 @@ from reportlab.lib.styles import ParagraphStyle
 from reportlab.lib.units import mm
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
-from core.models import Carona, Evento, PresencaEvento, ReservaCarona
+from core.models import Carona, Consulado, Evento, PresencaEvento, ReservaCarona
 from web.templatetags.coral import dia_hora, hora
 
 PRETO = colors.HexColor("#0B0B0B")
@@ -165,4 +165,63 @@ def lista_da_carona(carona: Carona, reservas: Sequence[ReservaCarona]) -> bytes:
     ]))
     conteudo.append(tabela)
     documento.build(conteudo, onFirstPage=_faixa_carona, onLaterPages=_faixa_carona)
+    return buffer.getvalue()
+
+
+def _faixa_bolao(canvas, documento) -> None:
+    _faixa(canvas, documento, "Bolão Coral")
+
+
+def ranking_do_bolao(consulado: Consulado, titulo_mes: str, ranking, lideres, premio: str, *, encerrado: bool) -> bytes:
+    """Ranking do mês para compartilhar no grupo do WhatsApp (só nome e pontos)."""
+    buffer = io.BytesIO()
+    documento = SimpleDocTemplate(
+        buffer, pagesize=A4, leftMargin=18 * mm, rightMargin=18 * mm, topMargin=28 * mm, bottomMargin=18 * mm,
+        title=f"Bolão Coral - {consulado.nome} - {titulo_mes}", author="Conexão Coral",
+    )
+    destaque = ParagraphStyle("destaque", parent=SUBTITULO, fontName="Helvetica-Bold", fontSize=12, leading=16, textColor=PRETO)
+    conteudo = [
+        Paragraph(f"Bolão Coral · {escape(titulo_mes)}", TITULO),
+        Spacer(1, 2 * mm),
+        Paragraph(escape(consulado.nome), SUBTITULO),
+        Spacer(1, 4 * mm),
+    ]
+    if lideres:
+        nomes = " e ".join(escape(c.nome) for c in lideres)
+        rotulo = "1º lugar do mês" if encerrado else "Liderança parcial"
+        conteudo.append(Paragraph(f"{rotulo}: {nomes} · {lideres[0].pontos} pontos", destaque))
+    if premio:
+        conteudo.append(Paragraph(f"Prêmio do mês: {escape(premio)}", SUBTITULO))
+    conteudo.append(Spacer(1, 6 * mm))
+
+    linhas = [["#", "Torcedor", "Jogos", "Placares exatos", "Pontos"]]
+    for c in ranking:
+        linhas.append([f"{c.posicao}º", Paragraph(escape(c.nome), CELULA), str(c.jogos), str(c.exatos), str(c.pontos)])
+    if not ranking:
+        linhas.append(["", Paragraph("Ninguém pontuou neste mês ainda.", CELULA), "", "", ""])
+
+    tabela = Table(linhas, colWidths=[14 * mm, 82 * mm, 22 * mm, 32 * mm, 24 * mm], repeatRows=1)
+    estilo = [
+        ("BACKGROUND", (0, 0), (-1, 0), PRETO),
+        ("TEXTCOLOR", (0, 0), (-1, 0), colors.white),
+        ("FONTNAME", (0, 0), (-1, 0), "Helvetica-Bold"),
+        ("FONTSIZE", (0, 0), (-1, -1), 9),
+        ("ALIGN", (2, 0), (-1, -1), "CENTER"),
+        ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
+        ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, FUNDO]),
+        ("LINEBELOW", (0, 0), (-1, -1), 0.5, BORDA),
+        ("TOPPADDING", (0, 0), (-1, -1), 6),
+        ("BOTTOMPADDING", (0, 0), (-1, -1), 6),
+    ]
+    for indice, c in enumerate(ranking, start=1):
+        if c.posicao == 1 and c.pontos > 0:
+            estilo += [("FONTNAME", (0, indice), (-1, indice), "Helvetica-Bold"), ("TEXTCOLOR", (4, indice), (4, indice), VERMELHO)]
+    tabela.setStyle(TableStyle(estilo))
+    conteudo += [
+        tabela,
+        Spacer(1, 6 * mm),
+        Paragraph("Placar exato: 3 pontos · resultado (vitória, empate ou derrota): 1 ponto. "
+                  "Empate no ranking: mais placares exatos.", SUBTITULO),
+    ]
+    documento.build(conteudo, onFirstPage=_faixa_bolao, onLaterPages=_faixa_bolao)
     return buffer.getvalue()

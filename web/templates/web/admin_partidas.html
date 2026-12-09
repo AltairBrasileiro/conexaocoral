@@ -25,6 +25,8 @@
         <strong>{{ partida|confronto }}</strong>
         <small class="apoio">{{ partida.data_hora|dia_hora }}</small>
         <small class="apoio">{{ partida.campeonato }}{% if partida.canal_transmissao %} · {{ partida.canal_transmissao }}{% endif %}</small>
+        {% if partida.tem_placar %}<span class="pill"><span class="icon">scoreboard</span>Santa Cruz {{ partida.gols_santa_cruz }} x {{ partida.gols_adversario }} {{ partida.adversario }}</span>
+        {% elif anteriores %}<span class="pill pill--vermelho"><span class="icon">edit</span>Lançar placar final</span>{% endif %}
       </div>
       <div class="lista-admin__acoes">
         <a class="botao-texto" href="{% url 'web:admin-editar-partida' partida.pk %}"><span class="icon">edit</span>Editar</a>

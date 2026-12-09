@@ -5,12 +5,15 @@ from django.contrib.auth.forms import UserChangeForm, UserCreationForm
 
 from core.models import (
     Aliado,
+    BolaoConsulado,
     Carona,
     Consulado,
     Evento,
     FotoConsulado,
     MembroConsulado,
+    PalpiteBolao,
     Partida,
+    PremioBolao,
     PresencaEvento,
     Reporte,
     ReservaCarona,
@@ -167,6 +170,25 @@ class TokenWhitelistAdmin(admin.ModelAdmin):
     list_filter = ("tipo_token",)
     search_fields = ("usuario__email", "jti")
     readonly_fields = ("usuario", "jti", "tipo_token", "criado_em", "expira_em")
+
+
+@admin.register(BolaoConsulado)
+class BolaoConsuladoAdmin(admin.ModelAdmin):
+    list_display = ("consulado", "criado_por", "criado_em")
+    raw_id_fields = ("consulado", "criado_por")
+
+
+@admin.register(PalpiteBolao)
+class PalpiteBolaoAdmin(admin.ModelAdmin):
+    list_display = ("usuario", "bolao", "partida", "gols_santa_cruz", "gols_adversario", "atualizado_em")
+    list_filter = ("bolao__consulado", "partida__campeonato")
+    raw_id_fields = ("bolao", "usuario", "partida")
+
+
+@admin.register(PremioBolao)
+class PremioBolaoAdmin(admin.ModelAdmin):
+    list_display = ("consulado", "mes", "ano", "descricao")
+    raw_id_fields = ("consulado", "atualizado_por")
 
 
 @admin.register(SolicitacaoMembro)
