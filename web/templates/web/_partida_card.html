@@ -10,5 +10,8 @@
       <span class="pill"><span class="icon">emoji_events</span>{{ partida.campeonato }}</span>
       {% if partida.canal_transmissao %}<span class="pill pill--preto"><span class="icon">live_tv</span>{{ partida.canal_transmissao }}</span>{% endif %}
     </div>
+    {% if partida.data_hora > agora %}
+    <a class="botao-texto partida__agenda" href="{% url 'web:partida-agenda' partida.pk %}" download><span class="icon">calendar_add_on</span>Adicionar à agenda</a>
+    {% endif %}
   </div>
 </article>

@@ -1,0 +1,16 @@
+{% autoescape off %}Olá, {{ primeiro_nome }}!
+{% if aprovado %}
+Boa notícia: o seu pedido foi aprovado e agora você é membro do {{ consulado }}! ⚫⚪🔴
+
+Na página do consulado você confirma presença nos eventos, reserva carona, dá o seu palpite no Bolão Coral{% if tem_whatsapp %} e encontra o link do grupo do WhatsApp{% endif %}.
+{% else %}
+O seu pedido para entrar no {{ consulado }} não foi aprovado desta vez.
+
+A Nação Coral tem consulados em vários lugares: veja no mapa se há outro perto de você, ou fale com o pessoal do consulado para entender o motivo.
+{% endif %}
+{{ texto_botao }}: {{ link }}
+
+--
+Conexão Coral · Feito por torcedores, para torcedores.
+Você recebe este e-mail porque pediu para entrar em um consulado na Conexão Coral.
+{% endautoescape %}

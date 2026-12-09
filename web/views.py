@@ -45,6 +45,8 @@ from web.forms import (
     FotoConsuladoForm, FotoPerfilForm, IconeConsuladoForm, LegendaFotoForm, NovaSenhaForm, NovoMembroForm, PerfilForm, RejeicaoForm,
     ReporteForm, SolicitacaoConsuladoForm, TrocarSenhaForm,
 )
+from web import open_graph
+from web.agenda import ics_da_partida, ics_do_evento, resposta_ics
 from web.pdf import lista_da_carona, lista_de_presenca
 from web.pix import codigo_pix, qr_svg
 
@@ -186,6 +188,8 @@ class EntrarView(auth_views.LoginView):
 
     def get_context_data(self, **kwargs: Any) -> dict[str, Any]:
         contexto = super().get_context_data(**kwargs)
+        # Link de consulado compartilhado no WhatsApp: a prévia mostra o consulado, não a tela de login.
+        contexto["og"] = open_graph.do_destino(self.request, self.request.GET.get(self.redirect_field_name, ""))
         if settings.DEBUG:
             contexto.update(contas_demo=CONTAS_DEMO, senha_demo=SENHA_DEMO)
         return contexto
@@ -248,6 +252,7 @@ def consulados(request: HttpRequest) -> HttpResponse:
     lista = (
         ConsuladoRepository().visiveis_para(request.user)
         .filter(status_aprovacao=StatusAprovacao.APROVADO).order_by("nome")
+        .prefetch_related("fotos")  # a foto de capa de cada pino, sem uma consulta por consulado
     )
     dados = []
     for c in lista:
@@ -266,6 +271,7 @@ def consulados(request: HttpRequest) -> HttpResponse:
             "whatsapp": c.link_whatsapp if servico.pode_ver_whatsapp(request.user, c) else "",
             "whatsapp_so_membros": bool(c.link_whatsapp) and not servico.pode_ver_whatsapp(request.user, c),
             "url": reverse("web:consulado", args=[c.id]),
+            "rota": c.link_como_chegar,
         })
     return render(request, "web/consulados.html", {
         "aba": "consulados",
@@ -399,6 +405,19 @@ def confirmar_presenca(request: HttpRequest, pk: int) -> HttpResponse:
     return redirect("web:consulado", pk=evento.consulado_id)
 
 
+@login_required
+def evento_agenda(request: HttpRequest, pk: int) -> HttpResponse:
+    """Arquivo .ics para "Adicionar à agenda"."""
+    evento = get_object_or_404(EventoRepository().visiveis_para(request.user).select_related("consulado"), pk=pk)
+    return resposta_ics(ics_do_evento(evento), evento.titulo)
+
+
+@login_required
+def partida_agenda(request: HttpRequest, pk: int) -> HttpResponse:
+    partida = get_object_or_404(Partida, pk=pk)
+    return resposta_ics(ics_da_partida(partida), f"santa-cruz-{partida.adversario}")
+
+
 # -------------------------------------------------------------------- partidas
 @login_required
 def partidas(request: HttpRequest) -> HttpResponse:
@@ -413,6 +432,7 @@ def partidas(request: HttpRequest) -> HttpResponse:
         "aba": "partidas",
         "anteriores": anteriores,
         "partidas": list(lista),
+        "agora": timezone.now(),
     })
 
 

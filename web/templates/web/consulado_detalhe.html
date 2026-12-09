@@ -57,6 +57,10 @@
   </article>
 
   <div class="acoes">
+    <div class="acoes__rota">
+      <a class="botao botao--contorno" href="{{ consulado.link_como_chegar }}" target="_blank" rel="noopener"><span class="icon">directions</span>Como chegar</a>
+      <a class="botao botao--contorno" href="{{ consulado.link_waze }}" target="_blank" rel="noopener"><span class="icon">navigation</span>Waze</a>
+    </div>
     {% if pode_ver_whatsapp and consulado.link_whatsapp %}
       <a class="botao botao--contorno" href="{{ consulado.link_whatsapp }}" target="_blank" rel="noopener"><span class="icon">chat</span>Entrar no grupo do WhatsApp</a>
     {% elif not pode_ver_whatsapp %}
@@ -211,6 +215,12 @@
             </form>
           {% endif %}
         </div>
+        {% if evento.aprovado and evento.data_hora_fim > agora %}
+        <div class="evento__extras">
+          <a class="botao-texto" href="{% url 'web:evento-agenda' evento.pk %}" download><span class="icon">calendar_add_on</span>Adicionar à agenda</a>
+          <a class="botao-texto" href="{{ evento|whatsapp_evento }}" target="_blank" rel="noopener"><span class="icon">share</span>Compartilhar no WhatsApp</a>
+        </div>
+        {% endif %}
       </div>
     </article>
     {% endwith %}
@@ -262,6 +272,11 @@
             </form>
           {% endif %}
         </div>
+        {% if c.expira_em > agora and c.total_reservas < c.vagas %}
+        <div class="evento__extras">
+          <a class="botao-texto" href="{{ c|whatsapp_carona }}" target="_blank" rel="noopener"><span class="icon">share</span>Divulgar no grupo</a>
+        </div>
+        {% endif %}
       </div>
     </article>
   {% empty %}

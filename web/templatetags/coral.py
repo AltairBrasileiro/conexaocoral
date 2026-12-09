@@ -122,3 +122,32 @@ def icone_categoria(categoria: str) -> str:
 @register.filter
 def inicial(nome: str) -> str:
     return nome[:1].upper() if nome else "?"
+
+
+@register.filter
+def whatsapp_evento(evento) -> str:
+    """Link do WhatsApp com a divulgação do evento pronta."""
+    from web.compartilhar import link_whatsapp_evento
+
+    return link_whatsapp_evento(evento)
+
+
+@register.filter
+def whatsapp_carona(carona) -> str:
+    """Link do WhatsApp com a oferta de carona pronta."""
+    from web.compartilhar import link_whatsapp_carona
+
+    return link_whatsapp_carona(carona)
+
+
+@register.simple_tag(takes_context=True)
+def open_graph(context, og=None) -> dict:
+    """Tags Open Graph da página: as que a view montou ou as padrão da Conexão Coral."""
+    from web.open_graph import padrao
+
+    request = context.get("request")
+    if og:
+        return og
+    if request is None:
+        return {}
+    return padrao(request)

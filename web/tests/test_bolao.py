@@ -99,7 +99,7 @@ class PalpiteTests(Cenario):
 
     def test_quem_nao_e_membro_nao_ve_nem_palpita(self):
         self.client.force_login(criar_usuario(nome="Visitante"))
-        self.assertNotContains(self.client.get(self.url_consulado), "Bolão Coral")
+        self.assertNotContains(self.client.get(self.url_consulado), 'id="bolao"')
         self.assertVoltaAoConsulado(self.client.get(self.url_ranking))
         resposta = self.client.post(
             reverse("web:bolao-palpite", args=[self.consulado.pk, self.proximo.pk]),

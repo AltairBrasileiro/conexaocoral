@@ -6,6 +6,7 @@ Rotas da interface web (templates Django + login por sessão).
     consulados/{id}/                        detalhes, equipe, próximo jogo e eventos
     eventos/{id}/confirmar/                 POST confirma presença
     partidas/                               calendário (?periodo=anteriores)
+    partidas/{id}/agenda.ics | eventos/{id}/agenda.ics  "Adicionar à agenda" (arquivo .ics)
     aliados/                                vitrine (?categoria=BAR&q=...)
     painel/                                 painel do responsável (?consulado=id)
     painel/consulados/{id}/editar/          dados do bar/sede
@@ -58,6 +59,8 @@ urlpatterns = [
     path("consulados/<int:pk>/", views.consulado_detalhe, name="consulado"),
     path("eventos/<int:pk>/confirmar/", views.confirmar_presenca, name="confirmar-presenca"),
     path("partidas/", views.partidas, name="partidas"),
+    path("partidas/<int:pk>/agenda.ics", views.partida_agenda, name="partida-agenda"),
+    path("eventos/<int:pk>/agenda.ics", views.evento_agenda, name="evento-agenda"),
     path("aliados/", views.aliados, name="aliados"),
     path("painel/", views.painel, name="painel"),
     path("painel/consulados/<int:pk>/editar/", views.editar_consulado, name="editar-consulado"),

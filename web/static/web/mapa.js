@@ -126,6 +126,7 @@
         : '<span class="icon">chat</span>Grupo do WhatsApp não informado';
     }
     document.getElementById("folha-detalhes").href = c.url;
+    document.getElementById("folha-rota").href = c.rota;
     folha.hidden = false;
   }
 

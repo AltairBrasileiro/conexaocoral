@@ -38,6 +38,7 @@ from core.repositories import (
     UsuarioRepository,
 )
 from core.services.aprovacao_service import AprovacaoService
+from core.services.aviso_email_service import AvisoEmailService
 
 
 class ConsuladoService:
@@ -244,7 +245,9 @@ class ConsuladoService:
             raise RegraNegocioError("Este pedido já foi respondido.")
         if aprovar:
             self.membro_repositorio.obter_ou_criar(solicitacao.usuario, solicitacao.consulado)
-        return self._responder(solicitacao, gestor, StatusAprovacao.APROVADO if aprovar else StatusAprovacao.REJEITADO)
+        respondida = self._responder(solicitacao, gestor, StatusAprovacao.APROVADO if aprovar else StatusAprovacao.REJEITADO)
+        AvisoEmailService().avisar_resposta_do_pedido(respondida)
+        return respondida
 
     # ------------------------------------------------------------- WhatsApp
     def pode_ver_whatsapp(self, usuario: Usuario, consulado: Consulado) -> bool:
